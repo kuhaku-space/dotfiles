@@ -76,7 +76,7 @@ apt がない環境、または root 権限を得られない環境（sudo が�
 
 [run_onchange_after_30-mise-install.sh.tmpl](../../run_onchange_after_30-mise-install.sh.tmpl) は `config.toml` または `mise.lock` が変わると再実行される。テンプレート内のハッシュコメントは chezmoi の変更検知に必要であり、削除しない。
 
-通常環境では `mise install` と `mise prune` で構成に収束させる。bootstrap CI の目的は導入経路、シェル起動、補完生成の検証なので、時間を抑えるため必要なビルド済みツールだけを導入する。
+通常環境では `mise install` と `mise prune` で構成に収束させる。`DOTFILES_SKIP_MISE_INSTALL` が空でなければ何もせず終了する。`update` 関数は直後に `mise upgrade` を実行するため、これを使って二重の導入を避ける。終了コード 0 で抜けるので chezmoi は実行済みとして記録するが、`update` 内の re-add で lock が変われば次回の apply で再び対象になる。bootstrap CI の目的は導入経路、シェル起動、補完生成の検証なので、時間を抑えるため必要なビルド済みツールだけを導入する。
 
 ### `run_onchange_after_40-zsh-completions.sh.tmpl`
 

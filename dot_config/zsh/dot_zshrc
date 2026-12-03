@@ -1,7 +1,9 @@
 function update() {
   if command -v chezmoi >/dev/null 2>&1; then
     echo -e "\e[1;36m[update] dotfiles (chezmoi)\e[m"
-    if ! chezmoi update; then
+    local skip_mise=
+    (( $+commands[mise] )) && skip_mise=1
+    if ! DOTFILES_SKIP_MISE_INSTALL=$skip_mise chezmoi update; then
       echo -e "\e[1;31m[update] chezmoi update failed; aborting\e[m" >&2
       return 1
     fi
@@ -17,7 +19,8 @@ function update() {
 
   if command -v mise >/dev/null 2>&1; then
     echo -e "\e[1;36m[update] mise\e[m"
-    mise self-update -y && mise upgrade -C "$HOME" && mise prune
+    mise self-update -y
+    mise upgrade -C "$HOME" && mise prune
 
     local mise_lock="${XDG_CONFIG_HOME:-$HOME/.config}/mise/mise.lock"
     if [ -f "$mise_lock" ] && command -v chezmoi >/dev/null 2>&1; then

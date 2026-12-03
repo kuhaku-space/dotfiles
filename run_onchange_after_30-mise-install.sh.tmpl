@@ -9,6 +9,11 @@ if [ ! -x "$MISE" ]; then
   exit 0
 fi
 
+if [ -n "${DOTFILES_SKIP_MISE_INSTALL:-}" ]; then
+  printf "Skipping mise install (update runs mise upgrade instead)\n"
+  exit 0
+fi
+
 if [ -n "${CI:-}" ]; then
   printf "\e[1;36mInstall tools via mise (CI: shell-startup subset only)\e[m\n"
   "$MISE" install atuin sheldon starship zoxide fzf deno bat eza usage
