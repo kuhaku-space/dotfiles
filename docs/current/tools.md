@@ -107,7 +107,7 @@ mise use -g <tool>                    # config.toml と mise.lock を更新
 chezmoi re-add ~/.config/mise/config.toml ~/.config/mise/mise.lock
 ```
 
-`chezmoi re-add` は autoCommit／autoPush により chezmoi 既定のメッセージで commit と push まで行う。Conventional Commits のメッセージで commit するには、re-add の代わりに `cp ~/.config/mise/config.toml dot_config/mise/config.toml` と `cp ~/.config/mise/mise.lock dot_config/mise/private_mise.lock` でソースへ写し、この文書の更新と合わせて手で commit する。
+`chezmoi re-add` は autoCommit／autoPush により `chore(mise): update 2 files` のような汎用メッセージで commit と push まで行う（[commit message](configuration.md#chezmoitomltmpl)）。`feat(mise): add <tool>` のように意図を示すメッセージで commit するには、re-add の代わりに `cp ~/.config/mise/config.toml dot_config/mise/config.toml` と `cp ~/.config/mise/mise.lock dot_config/mise/private_mise.lock` でソースへ写し、この文書の更新と合わせて手で commit する。
 
 削除は `mise use -g --remove <tool>` の後に同じ re-add を行う。`mise prune` で実体も消える。apt パッケージは `PACKAGES` 配列を、zsh プラグインは `plugins.toml` を直接編集する。
 

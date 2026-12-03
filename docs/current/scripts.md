@@ -108,6 +108,10 @@ apt がない環境、または root 権限を得られない環境（sudo が�
 - 強制指定、初回、バージョン変更、成功記録があるのに生成物がない場合だけ再生成する。未インストールのツールは補完と stamp を削除し、再導入時に生成し直す。
 - zcompdump は補完ファイルの集合が変わった場合だけ削除する。内容だけの変更では command と補完関数の対応は変わらず、関数本体は `fpath` から遅延ロードされる。
 
+### `scripts/check-commit-message.sh`
+
+[scripts/check-commit-message.sh](../../scripts/check-commit-message.sh) は、[autoCommit のメッセージテンプレート](configuration.md#chezmoitomltmpl) を一時的な source と destination で実際に add／forget し、生成された commit message を期待値と比較する。テンプレートが使う `targetRelPath` と `.chezmoi.status` は commit 時にしか定義されず、`execute-template` では評価できないためである。利用者の署名、hook、global ignore に影響されないよう、Git の global 設定を無効にして実行する。使い方は [commands.md](../commands.md#chezmoi-commit-message) を参照する。
+
 ### `scripts/check-mise-lock.sh`
 
 [scripts/check-mise-lock.sh](../../scripts/check-mise-lock.sh) は、`mise.lock` の固定バージョンと現在有効なバージョンを比較する。Python や jq のない bootstrap CI でも動くよう標準的なシェルツールだけを使い、引用された TOML tool key にも対応する。使い方は [commands.md](../commands.md#mise-lock) を参照する。

@@ -1,0 +1,48 @@
+{{- $entries := list -}}
+{{- with .chezmoi.status -}}
+{{-   range .Ordinary -}}
+{{-     $verb := "" -}}
+{{-     if and (eq .X 'A') (eq .Y '.') -}}{{ $verb = "add" -}}
+{{-     else if and (eq .X 'D') (eq .Y '.') -}}{{ $verb = "remove" -}}
+{{-     else if and (eq .X 'M') (eq .Y '.') -}}{{ $verb = "update" -}}
+{{-     else -}}{{ warnf "unsupported XY: %c%c" .X .Y -}}
+{{-     end -}}
+{{-     if $verb -}}{{ $entries = append $entries (list $verb (.Path | targetRelPath)) -}}{{ end -}}
+{{-   end -}}
+{{-   range .RenamedOrCopied -}}
+{{-     if and (eq .X 'R') (eq .Y '.') -}}{{ $entries = append $entries (list "change attributes of" (.Path | targetRelPath)) -}}
+{{-     else if and (eq .X 'C') (eq .Y '.') -}}{{ $entries = append $entries (list "copy" (.Path | targetRelPath)) -}}
+{{-     else -}}{{ warnf "unsupported XY: %c%c" .X .Y -}}
+{{-     end -}}
+{{-   end -}}
+{{-   range .Unmerged -}}{{ warnf "unmerged files" -}}{{ end -}}
+{{-   range .Untracked -}}{{ warnf "untracked files" -}}{{ end -}}
+{{- end -}}
+
+{{- $scopes := list -}}
+{{- range $entries -}}
+{{-   $parts := splitList "/" (index . 1) -}}
+{{-   $top := index $parts 0 -}}
+{{-   $scope := "" -}}
+{{-   if and (eq $top ".config") (gt (len $parts) 2) -}}{{ $scope = index $parts 1 -}}
+{{-   else if and (eq $top ".local") (gt (len $parts) 2) -}}{{ $scope = index $parts 1 -}}
+{{-   else if eq $top ".ssh" -}}{{ $scope = "ssh" -}}
+{{-   else if eq $top ".zshenv" -}}{{ $scope = "zsh" -}}
+{{-   end -}}
+{{-   $scopes = append $scopes $scope -}}
+{{- end -}}
+{{- $scopes = uniq $scopes -}}
+{{- $scope := "" -}}
+{{- if and (eq (len $scopes) 1) (index $scopes 0) -}}{{ $scope = printf "(%s)" (index $scopes 0) -}}{{ end -}}
+
+{{- if eq (len $entries) 1 -}}
+{{-   $entry := index $entries 0 -}}
+chore{{ $scope }}: {{ index $entry 0 }} {{ base (index $entry 1) }}
+{{- else if $entries -}}
+chore{{ $scope }}: update {{ len $entries }} files
+{{   range $entries }}
+- {{ index . 0 }} {{ index . 1 }}
+{{-  end }}
+{{- else -}}
+chore: update dotfiles
+{{- end }}

@@ -114,8 +114,10 @@ jobs:
             }
           done < <(
             find . -path ./.git -prune -o -path ./private_dot_ssh -prune -o \
+              -path ./.commit-message.tmpl -prune -o \
               -type f -name '*.tmpl' -print | sort
           )
+          bash scripts/check-commit-message.sh
           CI=true chezmoi --source . execute-template <.chezmoiignore |
             grep -qx '.ssh/id_ed25519'
 

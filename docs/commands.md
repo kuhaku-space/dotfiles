@@ -54,6 +54,14 @@ test -s /tmp/allowed_signers
 bash scripts/check-secrets.sh --history
 ```
 
+## chezmoi commit message
+
+`.commit-message.tmpl` を変更した場合は、一時リポジトリで autoCommit のメッセージを確認する。
+
+```sh
+bash scripts/check-commit-message.sh
+```
+
 ## mise lock
 
 ```sh

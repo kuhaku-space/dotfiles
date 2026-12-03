@@ -12,6 +12,10 @@ Bitwarden の `unlock = true` により、秘密鍵テンプレートが Bitward
 
 Git の autoCommit と autoPush は、chezmoi がソースへ加えた変更を自動公開する。このため秘密情報検査を pre-commit と CI の両方で実施する。
 
+autoCommit のメッセージは [`.commit-message.tmpl`](../../.commit-message.tmpl) で Conventional Commits 形式にする。chezmoi 既定の `Update .config/mise/mise.lock` 形式では、手で書く commit と履歴の書式が揃わないためである。type は変更の意図を判別できないので常に `chore` とし、scope は展開先のパスから決める（`.config/<name>/` と `.local/<name>/` は `<name>`、`.ssh/` は `ssh`、`.zshenv` は `zsh`）。1 ファイルなら `chore(mise): update mise.lock`、複数なら件数を subject に、各ファイルを本文に書く。scope が揃わない場合は省く。
+
+テンプレートを設定ファイル内の `commitMessageTemplate` に直接書かず別ファイルにするのは、`.chezmoi.toml.tmpl` 自体が init 時に評価され、`{{` をすべてエスケープする必要があるためである。ソース直下の `.` で始まるファイルは chezmoi が展開しないので、`.chezmoiignore` への追加は不要である。CI の template 検査はこのファイルを通常の render から除外し、[check-commit-message.sh](scripts.md#scriptscheck-commit-messagesh) で検証する。`.chezmoi.toml.tmpl` を変更した後は、各マシンで `chezmoi init` を実行して `chezmoi.toml` を再生成する。
+
 ### `.chezmoiignore`
 
 [`.chezmoiignore`](../../.chezmoiignore) は README、`AGENTS.md`、文書、補助スクリプトを `$HOME` へ展開しない。インストーラがソース内の `bin/` に一時的な chezmoi を置いた場合も、mise 管理版と競合しないよう除外する。
@@ -162,6 +166,6 @@ SSH鍵の導入・更新手順は [ssh-keys-bitwarden.md](ssh-keys-bitwarden.md)
 
 `validate`は履歴全体のsecret scanに必要なためfull historyをcheckoutする。runnerから認証なしでGitHub APIを使うと403になる場合があるため、actionlintのrelease assetは`GH_TOKEN`を設定した`gh`で取得する。拡張子を持たない`dot_local/bin/`もShellCheck対象へ明示的に含め、chezmoiのshell templateはrender後にも`bash -n`を実行する。zsh設定とSheldonのinline codeはzsh構文として検査する。
 
-chezmoi template検査では、Bitwarden認証を要求する秘密鍵templateだけを通常renderから除外する。一方、CI分岐が秘密鍵を除外すること、破損・空・別の鍵でも`.chezmoiignore`評価が停止しないこと、Bitwardenのx86_64／arm64取得情報がlockfileに残っていることを個別に検証する。TOML検査は拡張子が`.toml`でないmise lockfileも含め、生成した`bitwarden.command`が各環境の`~/.local/bin/bw`の絶対パスであることも検査する。allowed signersは3 fieldが存在し公開鍵として解釈できることまで確認する。
+chezmoi template検査では、Bitwarden認証を要求する秘密鍵templateと、commit時にしか評価できないcommit message templateを通常renderから除外する。後者は[check-commit-message.sh](scripts.md#scriptscheck-commit-messagesh)で実際のcommitを作って検証する。一方、CI分岐が秘密鍵を除外すること、破損・空・別の鍵でも`.chezmoiignore`評価が停止しないこと、Bitwardenのx86_64／arm64取得情報がlockfileに残っていることを個別に検証する。TOML検査は拡張子が`.toml`でないmise lockfileも含め、生成した`bitwarden.command`が各環境の`~/.local/bin/bw`の絶対パスであることも検査する。allowed signersは3 fieldが存在し公開鍵として解釈できることまで確認する。
 
 `bootstrap`はREADMEのone-linerと同じ`chezmoi init --apply`経路を素のUbuntu containerで実行する。read-only mountを直接使うとremoteを書き換えられず、runner所有のcopyはGitのdubious ownership判定を受けるため、`/root/dotfiles`へcopyして所有者を揃える。展開ファイル、CIでの鍵除外、`bin/`除外、login shell、SSH remote、hook、対話zsh、補完、Starship cacheを検査し、CIで導入するsubsetについて実際のversionが配布lockfileと一致することも確認する。
