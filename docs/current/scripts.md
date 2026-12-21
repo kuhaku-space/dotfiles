@@ -85,6 +85,16 @@ chezmoi が実行するスクリプトと、リポジトリ内の補助コマン
 
 ## 手動コマンドと検証スクリプト
 
+### `dotfiles-pr`
+
+[dot_local/bin/executable_dotfiles-pr](../../dot_local/bin/executable_dotfiles-pr) は、手元の `main` にあって `origin/main` にない commit を PR にし、CI が通れば rebase merge されるよう auto-merge を予約する。chezmoi の post hook が呼ぶほか、リポジトリ内で手で commit した後にも実行する。
+
+- 対象のリポジトリは、hook から渡される `CHEZMOI_SOURCE_DIR`、カレントディレクトリが属する dotfiles のリポジトリ、`chezmoi source-path` の順に決める。
+- 最初に `origin/main` へ rebase する。他のマシンや Renovate の変更を取り込み、merge 済みの commit を落とすためである。GitHub の rebase merge は commit を作り直すが、差分が同じ commit は rebase で自動的に除かれる。衝突した場合は rebase を中止して手での解決を求める。
+- branch 名は `dotfiles/<host>-<clone>` とし、マシンとクローンの組ごとに 1 つに固定する。同じマシンに ghq と chezmoi の 2 つのクローンがあっても互いの branch を上書きしない。PR が開いていれば force push で更新し、新しい PR は作らない。
+- squash ではなく rebase で merge する。1 つの PR に複数の commit があっても、Conventional Commits の commit を 1 つずつ残すためである。
+- 手元の `main` は push しない。merge 後に `chezmoi update`（`git pull --rebase`）または次の `dotfiles-pr` が `origin/main` に揃える。
+
 ### `refresh-zsh-completions`
 
 [dot_local/bin/executable_refresh-zsh-completions](../../dot_local/bin/executable_refresh-zsh-completions) は、インストール済みツールの zsh 補完を `~/.local/share/zsh/completions` に生成する。Carapace の全completer登録コードは通常の補完関数ではないため、`~/.cache/zsh/carapace-init.zsh` に分けて生成する。起動時間との関係は [zsh-startup.md](zsh-startup.md) を参照する。

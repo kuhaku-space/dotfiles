@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+die() {
+  printf 'dotfiles-pr: %s\n' "$1" >&2
+  exit 1
+}
+
+if [ -n "${CHEZMOI_SOURCE_DIR:-}" ]; then
+  dir="$CHEZMOI_SOURCE_DIR"
+elif top="$(git rev-parse --show-toplevel 2>/dev/null)" &&
+  [ -f "$top/.chezmoi.toml.tmpl" ]; then
+  dir="$top"
+else
+  dir="$(chezmoi source-path)"
+fi
+cd "$dir"
+
+command -v gh >/dev/null 2>&1 || die "gh is not installed"
+[ "$(git symbolic-ref --quiet --short HEAD || true)" = main ] ||
+  die "$dir is not on main"
+
+git fetch --quiet origin main
+if ! git -c advice.skippedCherryPicks=false rebase --quiet --autostash origin/main; then
+  git rebase --abort || true
+  die "local commits conflict with origin/main; rebase $dir by hand"
+fi
+
+count="$(git rev-list --count origin/main..HEAD)"
+if [ "$count" -eq 0 ]; then
+  printf 'dotfiles-pr: nothing to propose\n'
+  exit 0
+fi
+
+host="$(uname -n | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-\n' '-')"
+clone="$(pwd -P | sha1sum | cut -c1-7)"
+branch="dotfiles/$host-$clone"
+
+git push --quiet --force origin "HEAD:refs/heads/$branch"
+
+pr="$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')"
+if [ -z "$pr" ]; then
+  if [ "$count" -eq 1 ]; then
+    title="$(git log -1 --format=%s)"
+  else
+    title="chore: $count changes from $host"
+  fi
+  pr="$(gh pr create --base main --head "$branch" --title "$title" \
+    --body "$(git log --reverse --format='- %s' origin/main..HEAD)")"
+fi
+gh pr merge "$pr" --auto --rebase
+
+printf 'dotfiles-pr: %s will merge once CI passes\n' "$pr"

@@ -10,7 +10,7 @@
 
 Bitwarden の `unlock = true` により、秘密鍵テンプレートが Bitwarden を必要とするときだけ chezmoi が `bw unlock` を実行する。`command` は初回先行導入先の `~/.local/bin/bw` を絶対パスで指定する。導入スクリプトが子プロセスとして動いても親の chezmoi の PATH は更新されないため、初回の同じ `apply` 内でも確実に起動できるようにするためである。正しい鍵が既にある通常の `apply` では `.chezmoiignore` が秘密鍵を除外するため、アンロックも発生しない。
 
-Git の autoCommit と autoPush は、chezmoi がソースへ加えた変更を自動公開する。このため秘密情報検査を pre-commit と CI の両方で実施する。
+Git の autoCommit は、chezmoi がソースへ加えた変更を commit する。`main` は PR 必須なので autoPush は使わず、`add`、`chattr`、`edit`、`forget`、`re-add` の post hook で [dotfiles-pr](scripts.md#dotfiles-pr) を呼び、CI が通れば merge される PR を作る。変更は自動で公開されるため、秘密情報検査を pre-commit と CI の両方で実施する。
 
 autoCommit のメッセージは [`.commit-message.tmpl`](../../.commit-message.tmpl) で Conventional Commits 形式にする。chezmoi 既定の `Update .config/mise/mise.lock` 形式では、手で書く commit と履歴の書式が揃わないためである。type は変更の意図を判別できないので常に `chore` とし、scope は展開先のパスから決める（`.config/<name>/` と `.local/<name>/` は `<name>`、`.ssh/` は `ssh`、`.zshenv` は `zsh`）。1 ファイルなら `chore(mise): update mise.lock`、複数なら件数を subject に、各ファイルを本文に書く。scope が揃わない場合は省く。
 
