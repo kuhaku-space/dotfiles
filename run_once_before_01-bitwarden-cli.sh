@@ -18,7 +18,7 @@ fi
 
 printf "\e[1;36mBootstrap Bitwarden CLI (bw)\e[m\n"
 
-LOCK="$SOURCE_DIR/dot_config/mise/private_mise.lock"
+LOCK="$SOURCE_DIR/dot_config/mise/mise.lock"
 if [ ! -r "$LOCK" ]; then
   printf "mise lockfile not found: %s\n" "$LOCK" >&2
   exit 1

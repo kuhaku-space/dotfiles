@@ -4,7 +4,7 @@
 
 | 層 | 出典 | 導入方法 |
 | --- | --- | --- |
-| 開発 CLI | [mise設定](../../dot_config/mise/config.toml) の `[tools]`、固定されたバージョンは [mise.lock](../../dot_config/mise/private_mise.lock) | [run_onchange_after_12-mise-bootstrap.sh.tmpl](../../run_onchange_after_12-mise-bootstrap.sh.tmpl) が `chezmoi apply` 時に `mise bootstrap` で導入する |
+| 開発 CLI | [mise設定](../../dot_config/mise/config.toml) の `[tools]`、固定されたバージョンは [mise.lock](../../dot_config/mise/mise.lock) | [run_onchange_after_12-mise-bootstrap.sh.tmpl](../../run_onchange_after_12-mise-bootstrap.sh.tmpl) が `chezmoi apply` 時に `mise bootstrap` で導入する |
 | OS パッケージ | [mise設定](../../dot_config/mise/config.toml) の `[bootstrap.packages]` | 同じスクリプトが apt で不足分を導入する。apt がなければ案内を表示するだけ |
 | zsh プラグイン | [plugins.toml](../../dot_config/sheldon/plugins.toml) | Sheldon が取得し、`sheldon lock --update` で更新する |
 
@@ -103,11 +103,11 @@ compinit、Atuin、Starship、zoxide の初期化は inline plugin として持�
 mise で管理するツールを追加する場合は、設定と lockfile の両方をソースへ取り込む。
 
 ```sh
-mise use -g <tool>                    # config.toml と mise.lock を更新
+mise use -g <tool>                    # 7 日以上前に公開された最新版で config.toml と mise.lock を更新
 chezmoi re-add ~/.config/mise/config.toml ~/.config/mise/mise.lock
 ```
 
-`chezmoi re-add` は autoCommit／autoPush により `chore(mise): update 2 files` のような汎用メッセージで commit と push まで行う（[commit message](configuration.md#chezmoitomltmpl)）。`feat(mise): add <tool>` のように意図を示すメッセージで commit するには、re-add の代わりに `cp ~/.config/mise/config.toml dot_config/mise/config.toml` と `cp ~/.config/mise/mise.lock dot_config/mise/private_mise.lock` でソースへ写し、この文書の更新と合わせて手で commit する。
+`chezmoi re-add` は autoCommit／autoPush により `chore(mise): update 2 files` のような汎用メッセージで commit と push まで行う（[commit message](configuration.md#chezmoitomltmpl)）。`feat(mise): add <tool>` のように意図を示すメッセージで commit するには、re-add の代わりに `cp ~/.config/mise/config.toml dot_config/mise/config.toml` と `cp ~/.config/mise/mise.lock dot_config/mise/mise.lock` でソースへ写し、この文書の更新と合わせて手で commit する。
 
 削除は `mise use -g --remove <tool>` の後に同じ re-add を行う。`mise prune` で実体も消える。apt パッケージは `PACKAGES` 配列を、zsh プラグインは `plugins.toml` を直接編集する。
 

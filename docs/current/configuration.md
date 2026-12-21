@@ -41,7 +41,7 @@ CI は Bitwarden 認証を利用できないため秘密鍵と公開鍵を除外
 - fetch 時は消えた branch と tag を prune する。pull は fast-forward のみに限定する。
 - マシン固有または非公開の名前・メールアドレスなどは、存在しなくてもエラーにならない `~/.config/git/config.local` に置く。
 
-[グローバルignore](../../dot_config/git/ignore) は Claude Code のローカル設定、`mise.local.toml`、プロジェクトで自動生成される未追跡の `mise.lock` を除外する。mise の lockfile 生成自体はバージョン固定と checksum 検証に必要なので止めない。既に追跡されている lockfile には影響せず、この dotfiles のソース名 `private_mise.lock` にも一致しない。
+[グローバルignore](../../dot_config/git/ignore) は Claude Code のローカル設定、`mise.local.toml`、プロジェクトで自動生成される未追跡の `mise.lock` を除外する。mise の lockfile 生成自体はバージョン固定と checksum 検証に必要なので止めない。既に追跡されている lockfile には影響しないので、この dotfiles のソース `dot_config/mise/mise.lock` も除外されない。
 
 ### jj
 
@@ -49,11 +49,13 @@ CI は Bitwarden 認証を利用できないため秘密鍵と公開鍵を除外
 
 ## mise
 
-[mise設定](../../dot_config/mise/config.toml) は `lockfile = true` とし、`latest` 指定を解決したバージョン、URL、checksum を `mise.lock` に記録する。グローバル lock の作成・更新には `mise lock --global` または `mise upgrade` を使う。`update` 関数は更新後の lockfile を chezmoi のソースへ取り込む。
+[mise設定](../../dot_config/mise/config.toml) の `[tools]` は `latest` ではなく正確なバージョンで固定する。`latest` は `mise upgrade` を実行した時点の最新版を入れるので、公開直後に改ざんされたリリースもそのまま取り込みうる。固定しておけば、新しいバージョンは設定の差分として現れ、CI を通してから取り込める。`pin = true` により `mise use -g <tool>` も解決したバージョンを書き込み、`minimum_release_age = "7d"` により、その解決は公開から 7 日以上経ったリリースに限られる。
+
+`lockfile = true` とし、各バージョンの URL、checksum、provenance を `mise.lock` に記録する。固定したバージョンだけでは同じバージョン名で差し替えられた配布物を検出できないためである。ソースでは chezmoi の `private_` 属性を付けず、`config.toml` の隣に `mise.lock` という通常の名前で置く。lockfile は秘密情報を含まず、外部ツールが mise の lockfile として認識できる名前である必要があるためである。mise は lockfile を新規作成するときだけ 0600 で書き、既存の lockfile は権限を保って更新する。apply 後の 0644 が保たれるので通常は問題ないが、0600 のまま `chezmoi re-add` するとソース名が `private_mise.lock` に戻る。その場合は CI の lockfile 検査が失敗する。lock の作成・更新には `mise lock --global` を使う。
 
 `postinstall` hook は、ツールの導入・更新直後に `refresh-zsh-completions` を呼ぶ。これがないと、補完の更新は chezmoi の onchange スクリプトが変化した場合に限られ、`mise upgrade` 後も古い補完が残る。補完はCarapaceへ集約し、未対応の `bw` と `mise` だけ各CLIの生成機能を使う。起動ごとの subprocess を避けるため、Carapaceのzsh登録コードもこの hook で生成する。
 
-Claude Code は aqua backend ではなく GitHub Releases から取得する。mise 2026.8.4 では aqua registry の backend type override が反映されず、空 URL によってインストールと lockfile が壊れたためである。アーカイブ内の実行ファイル名は `claude-code` ではなく `claude` なので明示する。aqua 側の問題が解消した場合は通常の `latest` 指定へ戻せる。
+Claude Code は aqua backend ではなく GitHub Releases から取得する。mise 2026.8.4 では aqua registry の backend type override が反映されず、空 URL によってインストールと lockfile が壊れたためである。アーカイブ内の実行ファイル名は `claude-code` ではなく `claude` なので明示する。aqua 側の問題が解消した場合は `[tool_alias]` を外してレジストリの定義へ戻せる。
 
 Bitwarden は公式ネイティブバイナリを使い、初回に先行導入するものと同じ成果物を mise で継続管理する。2026.11.0 で商用版 zip が `bw-<os>-*` から `bw-bit-<os>-*` に改名され、aqua registry の定義が旧名のままでインストールに失敗したため、GitHub Releases から取得する。`bitwarden/clients` は Web やデスクトップ版も同じ repository でリリースするので、`version_prefix = "cli-v"` で CLI のタグだけに絞る。`asset_pattern` を指定すると OS と arch の自動判定が無効になり全 platform が同じ zip を指すため、asset は自動判定に任せる。自動判定は `bw-bit-*` を選ぶ（lockfile の URL で確認できる）。ShellCheck と actionlint は CI と同じ検査をローカルでも実行するために含める。
 
@@ -65,7 +67,7 @@ Rust、Node.js、Typst は意図的にグローバル設定へ含めない。
 
 OS パッケージとログインシェルも `[bootstrap.packages]` と `[bootstrap.user]` に宣言し、chezmoi の apply スクリプトから `mise bootstrap` で適用する。dotfiles の配置と Bitwarden 連携は chezmoi に残す。適用方法は [scripts.md](scripts.md#run_onchange_after_12-mise-bootstrapshtmpl) を参照する。
 
-`private_mise.lock` の `@generated` 行は生成物を示すため残し、内容は手編集しない。
+`mise.lock` の `@generated` 行は生成物を示すため残し、内容は手編集しない。
 
 ## zsh
 

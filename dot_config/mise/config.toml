@@ -1,5 +1,7 @@
 [settings]
 lockfile = true
+pin = true
+minimum_release_age = "7d"
 
 [hooks]
 postinstall = "~/.local/bin/refresh-zsh-completions"
@@ -9,28 +11,28 @@ bitwarden = "github:bitwarden/clients"
 claude = "github:anthropics/claude-code"
 
 [tools]
-actionlint = "latest"
-atuin = "latest"
-bat = "latest"
-bitwarden = { version = "latest", version_prefix = "cli-v" }
-carapace = "latest"
-chezmoi = "latest"
-claude = "latest"
-deno = "latest"
-eza = "latest"
-fzf = "latest"
-gh = "latest"
-ghq = "latest"
-glow = "latest"
-hyperfine = "latest"
-neovim = "latest"
-ripgrep = "latest"
-sheldon = "latest"
-shellcheck = "latest"
-starship = "latest"
-usage = "latest"
-zellij = "latest"
-zoxide = "latest"
+actionlint = "1.7.12"
+atuin = "18.29.0"
+bat = "0.27.0"
+bitwarden = { version = "2026.11.2", version_prefix = "cli-v" }
+carapace = "1.8.6"
+chezmoi = "2.75.0"
+claude = "2.1.353"
+deno = "2.9.9"
+eza = "0.23.5"
+fzf = "0.76.0"
+gh = "2.108.0"
+ghq = "1.12.0"
+glow = "3.1.0"
+hyperfine = "2.0.0"
+neovim = "0.13.0"
+ripgrep = "16.0.0"
+sheldon = "0.8.6"
+shellcheck = "0.12.0"
+starship = "1.28.1"
+usage = "7.6.1"
+zellij = "0.46.1"
+zoxide = "0.11.0"
 
 [bootstrap.packages]
 "apt:ca-certificates" = "latest"
