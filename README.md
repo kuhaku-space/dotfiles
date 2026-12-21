@@ -51,7 +51,7 @@ dotfiles-pr                          # branch を push して PR を作り、CI 
 chezmoi git -- switch main
 ```
 
-`main` は保護しており、直接 push できない。chezmoi の autoCommit は `main` に commit し、post hook の `dotfiles-pr` がマシンごとの branch から PR を作る。merge された commit は次の `chezmoi update` で手元の未 push commit と置き換わる。手で切った branch は PR を作ったら `main` へ戻る。autoCommit と `chezmoi update` は checkout 中の branch を使うためである。秘密情報を検出すると pre-commit hook が commit を止めるため、誤検知でも `--no-verify` で回避せず検出パターンを修正する。検査方法は [Secrets and signing](docs/commands.md#secrets-and-signing) を参照する。
+`main` は保護しており、直接 push できない。chezmoi の autoCommit は `main` に commit し、post hook の `dotfiles-pr` がマシンごとの branch から PR を作る。この PR は merge commit で merge されるので、手元の commit がそのまま `main` に入り、次の `chezmoi update` で `origin/main` に揃う。手で切った branch は PR を作ったら `main` へ戻る。autoCommit と `chezmoi update` は checkout 中の branch を使うためである。秘密情報を検出すると pre-commit hook が commit を止めるため、誤検知でも `--no-verify` で回避せず検出パターンを修正する。検査方法は [Secrets and signing](docs/commands.md#secrets-and-signing) を参照する。
 
 ## ツールの更新
 

@@ -15,7 +15,7 @@
 - Commit after every change, one logical change per commit.
 - Push and open a PR only when the user asks. Then run `dot_local/bin/executable_dotfiles-pr`, which pushes the branch and opens a PR that auto-merges once CI passes. Never push `main`.
 - Switch back to `main` after opening the PR: chezmoi's autoCommit and `chezmoi update` use the checked-out branch. Fixes for that PR's CI failures go on the same branch; start a new branch for unrelated work.
-- After the PR merges, delete the local branch with `git branch -D`; the rebase merge rewrites its commits, so `-d` refuses.
+- After the PR merges, delete the local branch with `git branch -D`; the squash merge creates a new commit, so `-d` refuses.
 - Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), e.g. `feat(zsh): add alias`.
 
 ## Writing docs
