@@ -6,5 +6,9 @@ sourceDir = {{ .chezmoi.sourceDir | quote }}
 
 [git]
     autoCommit = true
-    autoPush = true
     commitMessageTemplateFile = ".commit-message.tmpl"
+{{- range list "add" "chattr" "edit" "forget" "re-add" }}
+
+[hooks.{{ . }}.post]
+    command = {{ joinPath $.chezmoi.homeDir ".local/bin/dotfiles-pr" | quote }}
+{{- end }}

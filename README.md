@@ -38,7 +38,7 @@ chezmoi update                       # pull + apply
 
 `README.md` と `docs/` は `$HOME` へ展開されないため、リポジトリ上で直接編集する。
 
-同期状態は `chezmoi status`（`$HOME` との差分）と `chezmoi git -- status -sb`（未 commit・未 push）で確認する。
+同期状態は `chezmoi status`（`$HOME` との差分）と `chezmoi git -- status -sb`（未 commit・未 merge）で確認する。
 
 Git を直接操作する場合:
 
@@ -46,10 +46,10 @@ Git を直接操作する場合:
 chezmoi git -- status
 chezmoi git -- add .
 chezmoi git -- commit -m "..."
-chezmoi git -- push
+dotfiles-pr                          # PR を作り、CI 通過後に自動 merge
 ```
 
-このリポジトリは chezmoi の autoCommit / autoPush を有効にしている。秘密情報を検出すると pre-commit hook が commit を止めるため、誤検知でも `--no-verify` で回避せず検出パターンを修正する。検査方法は [Secrets and signing](docs/commands.md#secrets-and-signing) を参照する。
+`main` は保護しており、直接 push できない。chezmoi の autoCommit で commit し、post hook の `dotfiles-pr` が PR を作る。merge された commit は次の `chezmoi update` で手元の未 push commit と置き換わる。秘密情報を検出すると pre-commit hook が commit を止めるため、誤検知でも `--no-verify` で回避せず検出パターンを修正する。検査方法は [Secrets and signing](docs/commands.md#secrets-and-signing) を参照する。
 
 ## ツールの更新
 

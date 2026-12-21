@@ -14,5 +14,6 @@
 
 ## Git
 
-- Commit directly to `main` after every change, one logical change per commit.
+- Commit on local `main` after every change, one logical change per commit.
+- `main` on GitHub is protected: never push it. Run `dot_local/bin/executable_dotfiles-pr` to open a PR that auto-merges once CI passes.
 - Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), e.g. `feat(zsh): add alias`.
