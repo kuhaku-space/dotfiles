@@ -4,6 +4,7 @@
   "semanticCommits": "enabled",
   "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
+  "automergeStrategy": "squash",
   "packageRules": [
     {
       "matchManagers": ["mise"],
