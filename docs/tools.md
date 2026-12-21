@@ -4,9 +4,9 @@
 
 | 層 | 出典 | 導入方法 |
 | --- | --- | --- |
-| 開発 CLI | [mise設定](../../dot_config/mise/config.toml) の `[tools]`、固定されたバージョンは [mise.lock](../../dot_config/mise/mise.lock) | [run_onchange_after_12-mise-bootstrap.sh.tmpl](../../run_onchange_after_12-mise-bootstrap.sh.tmpl) が `chezmoi apply` 時に `mise bootstrap` で導入する |
-| OS パッケージ | [mise設定](../../dot_config/mise/config.toml) の `[bootstrap.packages]` | 同じスクリプトが apt で不足分を導入する。apt がなければ案内を表示するだけ |
-| zsh プラグイン | [plugins.toml](../../dot_config/sheldon/plugins.toml) | Sheldon が取得し、`sheldon lock --update` で更新する |
+| 開発 CLI | [mise設定](../dot_config/mise/config.toml) の `[tools]`、固定されたバージョンは [mise.lock](../dot_config/mise/mise.lock) | [run_onchange_after_12-mise-bootstrap.sh.tmpl](../run_onchange_after_12-mise-bootstrap.sh.tmpl) が `chezmoi apply` 時に `mise bootstrap` で導入する |
+| OS パッケージ | [mise設定](../dot_config/mise/config.toml) の `[bootstrap.packages]` | 同じスクリプトが apt で不足分を導入する。apt がなければ案内を表示するだけ |
+| zsh プラグイン | [plugins.toml](../dot_config/sheldon/plugins.toml) | Sheldon が取得し、`sheldon lock --update` で更新する |
 
 ツールを増減したときは、出典とこの文書の表を同時に更新する。個々のツールを採用・除外した理由は [設定ファイルの設計](configuration.md#mise) にあり、ここでは繰り返さない。
 
@@ -42,7 +42,7 @@
 
 | ツール | 用途 |
 | --- | --- |
-| gh | GitHub CLI。[Git設定](../../dot_config/git/config) の credential helper と `ghq.vcs` に指定する |
+| gh | GitHub CLI。[Git設定](../dot_config/git/config) の credential helper と `ghq.vcs` に指定する |
 | ghq | repository の取得先を一元化する。`Ctrl-]` の zeno-ghq-cd で移動する |
 
 ### dotfiles と秘密情報
@@ -63,7 +63,7 @@
 
 ## apt で導入する OS パッケージ
 
-一覧は [mise設定](../../dot_config/mise/config.toml) の `[bootstrap.packages]` を出典とし、ここでは役割を示す。
+一覧は [mise設定](../dot_config/mise/config.toml) の `[bootstrap.packages]` を出典とし、ここでは役割を示す。
 
 - **bootstrap と chezmoi**: `ca-certificates`、`curl`、`git`、`openssh-client`、`unzip`。chezmoi の導入、mise と bw の取得、リポジトリの操作に使う。
 - **shell**: `zsh`（login shell）、`keychain`（既存の desktop agent がない場合の SSH agent）。
@@ -92,11 +92,11 @@ compinit、Atuin、Starship、zoxide の初期化は inline plugin として持�
 
 | 対象 | 配布するもの | 導入方法 |
 | --- | --- | --- |
-| mise 本体 | なし | [run_once_after_10-setup.sh](../../run_once_after_10-setup.sh) が `https://mise.run` から導入し、`mise self-update` を試みる |
+| mise 本体 | なし | [run_once_after_10-setup.sh](../run_once_after_10-setup.sh) が `https://mise.run` から導入し、`mise self-update` を試みる |
 | Rust / rustup | `RUSTUP_HOME`、`CARGO_HOME`、`OPENSSL_*`、`$CARGO_HOME/bin` の PATH | rustup とプロジェクトの `rust-toolchain.toml` |
-| Node.js / pnpm | [npmrc](../../dot_config/npm/npmrc)、[pnpm/rc](../../dot_config/pnpm/rc)、`NODE_REPL_HISTORY` | 必要なプロジェクトで個別に用意する |
-| jj | [jj設定](../../dot_config/jj/config.toml) | 各マシンで個別に導入する |
-| Nerd Font | なし | [run_once_after_15-nerd-font.sh](../../run_once_after_15-nerd-font.sh)。WSL では Windows 側の terminal が描画するため何もしない |
+| Node.js / pnpm | [npmrc](../dot_config/npm/npmrc)、[pnpm/rc](../dot_config/pnpm/rc)、`NODE_REPL_HISTORY` | 必要なプロジェクトで個別に用意する |
+| jj | [jj設定](../dot_config/jj/config.toml) | 各マシンで個別に導入する |
+| Nerd Font | なし | [run_once_after_15-nerd-font.sh](../run_once_after_15-nerd-font.sh)。WSL では Windows 側の terminal が描画するため何もしない |
 
 ## ツールを増減する手順
 
@@ -111,4 +111,4 @@ chezmoi re-add ~/.config/mise/config.toml ~/.config/mise/mise.lock
 
 削除は `mise use -g --remove <tool>` の後に同じ re-add を行う。`mise prune` で実体も消える。apt パッケージは `PACKAGES` 配列を、zsh プラグインは `plugins.toml` を直接編集する。
 
-変更後の検証は [Validation commands](../commands.md) から必要なものを選ぶ。導入済みのツールと lockfile の一致は [scripts/check-mise-lock.sh](../../scripts/check-mise-lock.sh) で確認する。
+変更後の検証は [Validation commands](commands.md) から必要なものを選ぶ。導入済みのツールと lockfile の一致は [scripts/check-mise-lock.sh](../scripts/check-mise-lock.sh) で確認する。

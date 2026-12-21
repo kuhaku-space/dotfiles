@@ -4,7 +4,7 @@
 
 chezmoi のソース命名規則（`dot_config/` → `~/.config/`、`dot_zshrc` → `.zshrc` など）でファイルを保存し、`chezmoi apply` で `$HOME` に展開する。
 
-apt 以外のディストリビューションでも利用できるが、パッケージ導入は自動化していない。必要なパッケージは [mise設定](dot_config/mise/config.toml) の `[bootstrap.packages]` にある。実機 Linux 固有の注意点は [docs/current/bare-metal-linux.md](docs/current/bare-metal-linux.md) を参照する。
+apt 以外のディストリビューションでも利用できるが、パッケージ導入は自動化していない。必要なパッケージは [mise設定](dot_config/mise/config.toml) の `[bootstrap.packages]` にある。実機 Linux 固有の注意点は [docs/bare-metal-linux.md](docs/bare-metal-linux.md) を参照する。
 
 ## セットアップ
 
@@ -14,7 +14,7 @@ apt 以外のディストリビューションでも利用できるが、パッ�
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply https://github.com/kuhaku-space/dotfiles.git
 ```
 
-SSH 鍵が必要な場合は、途中で Bitwarden へのログインとアンロックを求められる。事前準備と鍵の扱いは [SSH 鍵（Bitwarden 連携）](docs/current/ssh-keys-bitwarden.md) を参照する。
+SSH 鍵が必要な場合は、途中で Bitwarden へのログインとアンロックを求められる。事前準備と鍵の扱いは [SSH 鍵（Bitwarden 連携）](docs/ssh-keys-bitwarden.md) を参照する。
 
 すでに別の場所へ clone したリポジトリをソースにする場合:
 
@@ -22,7 +22,7 @@ SSH 鍵が必要な場合は、途中で Bitwarden へのログインとアン�
 chezmoi init --source <path> --apply
 ```
 
-セットアップスクリプトの実行順や処理内容は [スクリプトの役割と設計](docs/current/scripts.md) にまとめている。
+セットアップスクリプトの実行順や処理内容は [スクリプトの役割と設計](docs/scripts.md) にまとめている。
 
 ## 日常の操作
 
@@ -53,9 +53,9 @@ dotfiles-pr                          # PR を作り、CI 通過後に自動 merg
 
 ## ツールの更新
 
-普段は `.zshrc` の `update` 関数で dotfiles、apt、mise、Sheldon をまとめて更新できる。mise で管理するツールのバージョンはリポジトリで固定しており、[Renovate](docs/current/configuration.md#renovate) の PR で上がる。`update` はそのバージョンを導入するだけである。
+普段は `.zshrc` の `update` 関数で dotfiles、apt、mise、Sheldon をまとめて更新できる。mise で管理するツールのバージョンはリポジトリで固定しており、[Renovate](docs/configuration.md#renovate) の PR で上がる。`update` はそのバージョンを導入するだけである。
 
-開発ツールは mise で管理している。導入しているツールの一覧と役割、apt パッケージと zsh プラグインの内訳、ツールを増減する手順は [使用しているツール](docs/current/tools.md) にまとめている。mise のバージョン固定と zsh 補完生成の仕組みは [設定ファイルの設計](docs/current/configuration.md#mise) と [スクリプトの役割と設計](docs/current/scripts.md#refresh-zsh-completions) を参照する。
+開発ツールは mise で管理している。導入しているツールの一覧と役割、apt パッケージと zsh プラグインの内訳、ツールを増減する手順は [使用しているツール](docs/tools.md) にまとめている。mise のバージョン固定と zsh 補完生成の仕組みは [設定ファイルの設計](docs/configuration.md#mise) と [スクリプトの役割と設計](docs/scripts.md#refresh-zsh-completions) を参照する。
 
 ## 構成
 

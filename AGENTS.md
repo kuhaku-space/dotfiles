@@ -18,7 +18,7 @@
 ## Writing docs
 
 - Write imperative, concise text with no preamble, and give a reason only where a mistake is likely.
-- Put an explanation where the reader already is: a comment in the config file, script or workflow it explains. Reasons that span several files go in `docs/current/`, not in separate decision records.
+- Put an explanation where the reader already is: a comment in the config file, script or workflow it explains. Reasons that span several files go in `docs/`, not in separate decision records.
 - State current behavior only. History, including finished migrations, stays in git.
 - Keep one source of truth: link instead of duplicating.
 - Update the affected docs in the same commit when behavior, commands or conventions change, and list every file in `docs/` in `docs/INDEX.md`.
