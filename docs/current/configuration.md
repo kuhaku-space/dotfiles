@@ -53,6 +53,8 @@ CI は Bitwarden 認証を利用できないため秘密鍵と公開鍵を除外
 
 `lockfile = true` とし、各バージョンの URL、checksum、provenance を `mise.lock` に記録する。固定したバージョンだけでは同じバージョン名で差し替えられた配布物を検出できないためである。ソースでは chezmoi の `private_` 属性を付けず、`config.toml` の隣に `mise.lock` という通常の名前で置く。lockfile は秘密情報を含まず、外部ツールが mise の lockfile として認識できる名前である必要があるためである。mise は lockfile を新規作成するときだけ 0600 で書き、既存の lockfile は権限を保って更新する。apply 後の 0644 が保たれるので通常は問題ないが、0600 のまま `chezmoi re-add` するとソース名が `private_mise.lock` に戻る。その場合は CI の lockfile 検査が失敗する。lock の作成・更新には `mise lock --global` を使う。
 
+`self_update.auto = true` により、mise は `self_update.check_duration`（既定 7d）ごとに自身の新しいバージョンを確認して自動で更新する。`update` 関数を実行しないマシンでも mise 本体が古いまま残らないようにするためである。
+
 `postinstall` hook は、ツールの導入・更新直後に `refresh-zsh-completions` を呼ぶ。これがないと、補完の更新は chezmoi の onchange スクリプトが変化した場合に限られ、`mise upgrade` 後も古い補完が残る。補完はCarapaceへ集約し、未対応の `bw` と `mise` だけ各CLIの生成機能を使う。起動ごとの subprocess を避けるため、Carapaceのzsh登録コードもこの hook で生成する。
 
 Claude Code は aqua backend ではなく GitHub Releases から取得する。mise 2026.8.4 では aqua registry の backend type override が反映されず、空 URL によってインストールと lockfile が壊れたためである。アーカイブ内の実行ファイル名は `claude-code` ではなく `claude` なので明示する。aqua 側の問題が解消した場合は `[tool_alias]` を外してレジストリの定義へ戻せる。

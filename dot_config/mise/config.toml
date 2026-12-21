@@ -2,6 +2,7 @@
 lockfile = true
 pin = true
 minimum_release_age = "7d"
+self_update.auto = true
 
 [hooks]
 postinstall = "~/.local/bin/refresh-zsh-completions"
