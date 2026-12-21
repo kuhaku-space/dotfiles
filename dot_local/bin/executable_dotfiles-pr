@@ -30,8 +30,8 @@ fi
 cd "$dir"
 
 command -v gh >/dev/null 2>&1 || die "gh is not installed"
-[ "$(git symbolic-ref --quiet --short HEAD || true)" = main ] ||
-  die "$dir is not on main"
+current="$(git symbolic-ref --quiet --short HEAD || true)"
+[ -n "$current" ] || die "$dir is not on a branch"
 
 git fetch --quiet origin main
 if ! git -c advice.skippedCherryPicks=false rebase --quiet --autostash origin/main; then
@@ -45,9 +45,16 @@ if [ "$count" -eq 0 ]; then
   exit 0
 fi
 
-host="$(uname -n | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-\n' '-')"
-clone="$(pwd -P | sha1sum | cut -c1-7)"
-branch="dotfiles/$host-$clone"
+# chezmoi's autoCommit lands on main: propose it from one branch per machine
+# and clone. A topic branch is proposed under its own name.
+if [ "$current" = main ]; then
+  label="$(uname -n | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-\n' '-')"
+  clone="$(pwd -P | sha1sum | cut -c1-7)"
+  branch="dotfiles/$label-$clone"
+else
+  label="$current"
+  branch="$current"
+fi
 
 run git push --quiet --force origin "HEAD:refs/heads/$branch" >/dev/null
 
@@ -56,7 +63,7 @@ if [ -z "$pr" ]; then
   if [ "$count" -eq 1 ]; then
     title="$(git log -1 --format=%s)"
   else
-    title="chore: $count changes from $host"
+    title="chore: $count changes from $label"
   fi
   pr="$(run gh pr create --base main --head "$branch" --title "$title" \
     --body "$(git log --reverse --format='- %s' origin/main..HEAD)")"

@@ -11,8 +11,11 @@
 
 ## Git
 
-- Commit on local `main` after every change, one logical change per commit.
-- `main` on GitHub is protected: never push it. Run `dot_local/bin/executable_dotfiles-pr` to open a PR that auto-merges once CI passes.
+- Never commit to `main`. Start each change on a branch from the latest main: `git fetch origin main && git switch -c <type>/<kebab-case-summary> origin/main`, using a Conventional Commits type.
+- Commit after every change, one logical change per commit.
+- Run `dot_local/bin/executable_dotfiles-pr` to push the branch and open a PR that auto-merges once CI passes. Never push `main`.
+- Switch back to `main` after opening the PR: chezmoi's autoCommit and `chezmoi update` use the checked-out branch. Fixes for that PR's CI failures go on the same branch; start a new branch for unrelated work.
+- After the PR merges, delete the local branch with `git branch -D`; the rebase merge rewrites its commits, so `-d` refuses.
 - Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), e.g. `feat(zsh): add alias`.
 
 ## Writing docs
