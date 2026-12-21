@@ -6,6 +6,19 @@ die() {
   exit 1
 }
 
+# Show stderr only on failure: git and gh print hints there even on success.
+run() {
+  local err status=0
+  err="$(mktemp)"
+  "$@" 2>"$err" || status=$?
+  if [ "$status" -ne 0 ]; then
+    cat "$err" >&2
+    rm -f "$err"
+    die "failed: $*"
+  fi
+  rm -f "$err"
+}
+
 if [ -n "${CHEZMOI_SOURCE_DIR:-}" ]; then
   dir="$CHEZMOI_SOURCE_DIR"
 elif top="$(git rev-parse --show-toplevel 2>/dev/null)" &&
@@ -36,18 +49,18 @@ host="$(uname -n | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-\n' '-')"
 clone="$(pwd -P | sha1sum | cut -c1-7)"
 branch="dotfiles/$host-$clone"
 
-git push --quiet --force origin "HEAD:refs/heads/$branch"
+run git push --quiet --force origin "HEAD:refs/heads/$branch" >/dev/null
 
-pr="$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')"
+pr="$(run gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')"
 if [ -z "$pr" ]; then
   if [ "$count" -eq 1 ]; then
     title="$(git log -1 --format=%s)"
   else
     title="chore: $count changes from $host"
   fi
-  pr="$(gh pr create --base main --head "$branch" --title "$title" \
+  pr="$(run gh pr create --base main --head "$branch" --title "$title" \
     --body "$(git log --reverse --format='- %s' origin/main..HEAD)")"
 fi
-gh pr merge "$pr" --auto --rebase
+run gh pr merge "$pr" --auto --rebase >/dev/null
 
 printf 'dotfiles-pr: %s will merge once CI passes\n' "$pr"
