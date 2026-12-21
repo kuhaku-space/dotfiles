@@ -170,10 +170,28 @@ SSH鍵の導入・更新手順は [ssh-keys-bitwarden.md](ssh-keys-bitwarden.md)
 
 - `minimumReleaseAge` を 7 日とし、公開直後のリリースは取り込まない。改ざんされたリリースが発覚して取り下げられるまでの猶予を取るためである。`internalChecksFilter = "strict"` により、期間を満たすまでは PR 自体を作らない。
 - mise のツールは 1 つの PR にまとめる。Renovate は PR の中で `mise lock` を実行し、`mise.lock` の URL と checksum も更新する。
-- major 以外の更新は CI が通れば自動で merge する。major は設定の互換性を確認するため手で merge する。
+- major 以外の更新は CI が通れば自動で merge する。major は設定の互換性を確認するため手で merge する。Renovate の PR は 1 commit なので squash で merge し、PR title をそのまま commit message にする。
 - `claude` と `bitwarden` は `[tool_alias]` で GitHub Releases を指すので、取得元を同じ repository の Releases に上書きする。`bitwarden/clients` は Web やデスクトップ版のタグも持つため、`cli-v` で始まるタグだけからバージョンを取り出す。
 - GitHub Actions は `helpers:pinGitHubActionDigests` で commit SHA に固定する。タグは付け替えられるためである。
 - `[bootstrap.packages]` の apt パッケージと Sheldon のプラグインは対象外で、`update` 関数が更新する。
+
+## main の保護
+
+[ruleset](../../.github/rulesets/main.json) で `main` への直接 push、force push、削除を禁止し、PR と CI の `Validate dotfiles`、`Bootstrap on clean Ubuntu` の成功を必須にする。新しいマシンの `chezmoi init --apply` も既存マシンの `chezmoi update` も `main` をそのまま展開するので、壊れた変更が全マシンへ広がる前に CI で止めるためである。
+
+- 管理者も bypass しない。bypass を許すと自分の push が素通りし、保護の意味がなくなる。
+- 承認は 0 件とする。1 人で管理しており、自分の PR は承認できないためである。
+- `strict_required_status_checks_policy` は無効にし、PR の branch が最新の `main` を含むことは求めない。複数の PR が並ぶたびに作り直しが必要になるためである。履歴は直線を保つ。
+- merge は squash と rebase に限る。リポジトリ設定でも merge commit を無効にし、auto-merge と merge 後の branch 削除を有効にする。
+
+ruleset とリポジトリ設定は GitHub 上にあり、push では反映されない。`.github/rulesets/main.json` を変更したら次で適用する。
+
+```sh
+id="$(gh api repos/{owner}/{repo}/rulesets --jq '.[] | select(.name == "main") | .id')"
+gh api -X PUT "repos/{owner}/{repo}/rulesets/$id" --input .github/rulesets/main.json
+gh api -X PATCH repos/{owner}/{repo} -F allow_auto_merge=true -F delete_branch_on_merge=true \
+  -F allow_merge_commit=false -F allow_squash_merge=true -F allow_rebase_merge=true
+```
 
 ## GitHub Actions
 
