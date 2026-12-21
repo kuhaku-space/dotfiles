@@ -53,7 +53,7 @@ chezmoi git -- push
 
 ## ツールの更新
 
-普段は `.zshrc` の `update` 関数で dotfiles、apt、mise、Sheldon をまとめて更新できる。
+普段は `.zshrc` の `update` 関数で dotfiles、apt、mise、Sheldon をまとめて更新できる。mise で管理するツールのバージョンはリポジトリで固定しており、[Renovate](docs/current/configuration.md#renovate) の PR で上がる。`update` はそのバージョンを導入するだけである。
 
 開発ツールは mise で管理している。導入しているツールの一覧と役割、apt パッケージと zsh プラグインの内訳、ツールを増減する手順は [使用しているツール](docs/current/tools.md) にまとめている。mise のバージョン固定と zsh 補完生成の仕組みは [設定ファイルの設計](docs/current/configuration.md#mise) と [スクリプトの役割と設計](docs/current/scripts.md#refresh-zsh-completions) を参照する。
 

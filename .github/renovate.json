@@ -1,0 +1,31 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "semanticCommits": "enabled",
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "packageRules": [
+    {
+      "matchManagers": ["mise"],
+      "groupName": "mise tools"
+    },
+    {
+      "matchManagers": ["mise"],
+      "matchDepNames": ["claude"],
+      "overrideDatasource": "github-releases",
+      "overridePackageName": "anthropics/claude-code",
+      "extractVersion": "^v(?<version>.+)$"
+    },
+    {
+      "matchManagers": ["mise"],
+      "matchDepNames": ["bitwarden"],
+      "overrideDatasource": "github-releases",
+      "overridePackageName": "bitwarden/clients",
+      "extractVersion": "^cli-v(?<version>.+)$"
+    },
+    {
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest", "pinDigest"],
+      "automerge": true
+    }
+  ]
+}

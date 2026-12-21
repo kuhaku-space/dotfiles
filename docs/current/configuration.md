@@ -49,7 +49,7 @@ CI は Bitwarden 認証を利用できないため秘密鍵と公開鍵を除外
 
 ## mise
 
-[mise設定](../../dot_config/mise/config.toml) の `[tools]` は `latest` ではなく正確なバージョンで固定する。`latest` は `mise upgrade` を実行した時点の最新版を入れるので、公開直後に改ざんされたリリースもそのまま取り込みうる。固定しておけば、新しいバージョンは設定の差分として現れ、CI を通してから取り込める。`pin = true` により `mise use -g <tool>` も解決したバージョンを書き込み、`minimum_release_age = "7d"` により、その解決は公開から 7 日以上経ったリリースに限られる。
+[mise設定](../../dot_config/mise/config.toml) の `[tools]` は `latest` ではなく正確なバージョンで固定する。`latest` は `mise upgrade` を実行した時点の最新版を入れるので、公開直後に改ざんされたリリースもそのまま取り込みうる。固定しておけば、新しいバージョンは設定の差分として現れ、CI を通してから取り込める。この差分は [Renovate](#renovate) が PR として作る。`pin = true` により `mise use -g <tool>` も解決したバージョンを書き込み、`minimum_release_age = "7d"` により、その解決は公開から 7 日以上経ったリリースに限られる。
 
 `lockfile = true` とし、各バージョンの URL、checksum、provenance を `mise.lock` に記録する。固定したバージョンだけでは同じバージョン名で差し替えられた配布物を検出できないためである。ソースでは chezmoi の `private_` 属性を付けず、`config.toml` の隣に `mise.lock` という通常の名前で置く。lockfile は秘密情報を含まず、外部ツールが mise の lockfile として認識できる名前である必要があるためである。mise は lockfile を新規作成するときだけ 0600 で書き、既存の lockfile は権限を保って更新する。apply 後の 0644 が保たれるので通常は問題ないが、0600 のまま `chezmoi re-add` するとソース名が `private_mise.lock` に戻る。その場合は CI の lockfile 検査が失敗する。lock の作成・更新には `mise lock --global` を使う。
 
@@ -163,6 +163,17 @@ SSH鍵の導入・更新手順は [ssh-keys-bitwarden.md](ssh-keys-bitwarden.md)
 [Zellij設定](../../dot_config/zellij/config.kdl) は既定keybindを無効化し、modeごとのkeybindとbuilt-in plugin aliasを明示する。background pluginはなく、web clientのfontは`monospace`である。
 
 以前のファイル末尾にはZellijが生成した無効な設定例が含まれていた。これらはこのリポジトリで選択した値ではなく、Zellijの既定値を使う候補であった。対象はUI簡略化、theme、初期mode／shell／cwd／layout、layout・theme directory、mouseとpane frame、session共有・終了・serialization、scrollback、clipboard、editor、自動layout、Kitty keyboard、web server／sharing／TLS、stack resize、startup tips、release notes、advanced mouse action、web server address／port、復元command hookである。変更するときは現在利用するZellij versionの設定仕様を確認し、必要な値だけを有効なKDLとして追加する。
+
+## Renovate
+
+[Renovate設定](../../.github/renovate.json) は Mend が提供する GitHub App で動かし、mise の `[tools]` と GitHub Actions の更新 PR を作る。Dependabot は mise に対応しないため使わない。各マシンで `mise upgrade` した lockfile を push する方式は、更新が CI を通らず、マシン間で lockfile の commit が競合したため廃止した。
+
+- `minimumReleaseAge` を 7 日とし、公開直後のリリースは取り込まない。改ざんされたリリースが発覚して取り下げられるまでの猶予を取るためである。`internalChecksFilter = "strict"` により、期間を満たすまでは PR 自体を作らない。
+- mise のツールは 1 つの PR にまとめる。Renovate は PR の中で `mise lock` を実行し、`mise.lock` の URL と checksum も更新する。
+- major 以外の更新は CI が通れば自動で merge する。major は設定の互換性を確認するため手で merge する。
+- `claude` と `bitwarden` は `[tool_alias]` で GitHub Releases を指すので、取得元を同じ repository の Releases に上書きする。`bitwarden/clients` は Web やデスクトップ版のタグも持つため、`cli-v` で始まるタグだけからバージョンを取り出す。
+- GitHub Actions は `helpers:pinGitHubActionDigests` で commit SHA に固定する。タグは付け替えられるためである。
+- `[bootstrap.packages]` の apt パッケージと Sheldon のプラグインは対象外で、`update` 関数が更新する。
 
 ## GitHub Actions
 

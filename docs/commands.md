@@ -74,6 +74,14 @@ bash scripts/check-mise-lock.sh
 bash scripts/check-mise-lock.sh bat eza
 ```
 
+## Renovate
+
+`.github/renovate.json` を変更した場合:
+
+```sh
+mise x node -- npx --yes --package renovate -- renovate-config-validator --strict .github/renovate.json
+```
+
 ## GitHub Actions
 
 ```sh
