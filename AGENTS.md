@@ -1,12 +1,10 @@
 # Agent Instructions
 
-## Documentation
+## What to read
 
-- Locate documentation via `docs/INDEX.md`; read only what the task needs.
-- Trust current source code over outdated documentation.
-- Keep docs concise with a single source of truth; link instead of duplicating.
-- Keep current docs in `docs/current`; move completed migration records to `docs/archive`.
-- Update relevant docs when behavior, commands, or conventions change, and `docs/INDEX.md` when the structure changes.
+- Pick documents from `docs/INDEX.md` and read only what the task needs.
+- Skip `docs/archive/` unless the task needs migration history or recovery steps for an old setup.
+- Trust current source code over docs.
 
 ## Verification
 
@@ -17,3 +15,11 @@
 - Commit on local `main` after every change, one logical change per commit.
 - `main` on GitHub is protected: never push it. Run `dot_local/bin/executable_dotfiles-pr` to open a PR that auto-merges once CI passes.
 - Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), e.g. `feat(zsh): add alias`.
+
+## Writing docs
+
+- Write imperative, concise text with no preamble, and give a reason only where a mistake is likely.
+- Put an explanation where the reader already is: a comment in the config file, script or workflow it explains. Reasons that span several files go in `docs/current/`, not in separate decision records.
+- State current behavior only. History stays in git; move a finished migration record to `docs/archive/`.
+- Keep one source of truth: link instead of duplicating.
+- Update the affected docs in the same commit when behavior, commands or conventions change, and list every file in `docs/` in `docs/INDEX.md`.
