@@ -127,4 +127,4 @@ chezmoi が実行するスクリプトと、リポジトリ内の補助コマン
 
 [scripts/revert-etc-zshenv.sh](../../scripts/revert-etc-zshenv.sh) は旧環境の `/etc/zsh/zshenv` から `ZDOTDIR` の追記を除去する、一度限りの手動移行コマンドである。sudo を通常の `apply` 経路へ戻さないため自動実行しない。
 
-安全のため先に `~/.zshenv` を配置し、追記行と余分な末尾改行を除いた内容を作り、バックアップ後に既存ファイルへ上書きする。dpkg 環境では conffile の MD5 と比較する。最後に親環境の `ZDOTDIR` と `HISTFILE` を除いて zsh を起動し、stub と本体設定の両方が読み込まれたことを確認する。`--dry-run` を指定すると差分だけを表示する。背景、復旧方法、手動手順は [移行記録](../archive/migration-etc-zshenv-to-home-zshenv.md) を参照する。
+安全のため先に `~/.zshenv` を配置し、追記行と余分な末尾改行を除いた内容を作り、バックアップ後に既存ファイルへ上書きする。dpkg 環境では conffile の MD5 と比較する。最後に親環境の `ZDOTDIR` と `HISTFILE` を除いて zsh を起動し、stub と本体設定の両方が読み込まれたことを確認する。`--dry-run` を指定すると差分だけを表示する。

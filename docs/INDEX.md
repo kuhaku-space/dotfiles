@@ -17,10 +17,3 @@
 プロジェクト全体の概要、セットアップ、日常運用、ファイル構成は [README.md](../README.md) を参照する。
 
 設計理由は独立した decision record にせず、対応する `current/` の文書に置く。
-
-## Archive
-
-完了済みの移行記録は `archive/` にある。現在の実装を理解するために通常は読まず、移行の経緯や旧環境の復旧手順が明示的に必要な場合だけ参照する。
-
-- [archive/migration-yadm-to-chezmoi.md](archive/migration-yadm-to-chezmoi.md)
-- [archive/migration-etc-zshenv-to-home-zshenv.md](archive/migration-etc-zshenv-to-home-zshenv.md)
