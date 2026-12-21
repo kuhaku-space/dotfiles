@@ -5,27 +5,6 @@ warn() {
   printf "\e[1;33m%s\e[m\n" "$1" >&2
 }
 
-printf "\e[1;36mChange default shell to zsh\e[m\n"
-ZSH_PATH="$(command -v zsh || true)"
-CURRENT_SHELL="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)"
-resolve() { readlink -f "$1" 2>/dev/null || echo "$1"; }
-if [ -z "$ZSH_PATH" ]; then
-  printf "zsh is not installed yet; skipping chsh (run after zsh is installed).\n"
-elif [ "$(resolve "$CURRENT_SHELL")" != "$(resolve "$ZSH_PATH")" ]; then
-  if ! grep -qxF "$ZSH_PATH" /etc/shells 2>/dev/null; then
-    echo "$ZSH_PATH" | sudo tee -a /etc/shells >/dev/null ||
-      warn "Failed to register $ZSH_PATH in /etc/shells (needs sudo)."
-  fi
-  if grep -qxF "$ZSH_PATH" /etc/shells 2>/dev/null; then
-    chsh -s "$ZSH_PATH" ||
-      warn "chsh failed. Set the login shell manually: chsh -s $ZSH_PATH"
-  else
-    warn "Skipping chsh: $ZSH_PATH is not listed in /etc/shells."
-  fi
-else
-  printf "Default shell is already zsh; skipping chsh.\n"
-fi
-
 printf "\e[1;36mSource zshenv configuration file\e[m\n"
 set +u
 . "$HOME/.config/zsh/.zshenv"

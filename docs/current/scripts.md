@@ -26,7 +26,7 @@ chezmoi が実行するスクリプトと、リポジトリ内の補助コマン
 
 初回ブートストラップでは mise 自体がまだ使えないため、`mise.lock` を直接解析する。配布 URL と SHA-256 は lockfile を唯一の出典とし、x86_64 と arm64 に対応する。Python や jq がない最小環境を想定して awk で対象ブロックを読む。以前使っていた Bitwarden の汎用 Linux URL は x86_64 バイナリしか返さず、arm64 で実行できなかった。
 
-`unzip` を通常導入する 05 より先に実行されるため、apt があればこのスクリプト自身が `unzip` の導入を試みる。取得物は lockfile の SHA-256 と照合してから `~/.local/bin/bw` に配置する。
+`unzip` を通常導入する 12 より先に実行されるため、apt があればこのスクリプト自身が `unzip` の導入を試みる。取得物は lockfile の SHA-256 と照合してから `~/.local/bin/bw` に配置する。
 
 ### `run_once_before_02-bitwarden-login.sh`
 
@@ -36,29 +36,26 @@ chezmoi が実行するスクリプトと、リポジトリ内の補助コマン
 
 ## apply 後のセットアップ
 
-### `run_once_after_05-apt-packages.sh`
-
-[run_once_after_05-apt-packages.sh](../../run_once_after_05-apt-packages.sh) は、不足している apt パッケージだけを導入する。`run_once_` は内容の hash ごとに一度実行されるため、`PACKAGES` を変更すると次の `apply` で再実行され、追加分だけが入る。
-
-apt がない環境、または root 権限を得られない環境（sudo がない、拒否された）では、必要なパッケージ一覧を表示して正常終了する。`chsh` と同様に、パッケージが欠けても後続の mise 導入や補完生成は続ける。root で実行された場合は sudo を使わない。
-
-`autoremove` と `clean` は行わない。初回導入のついでに、ユーザーが管理しているパッケージを削除しないためである。これらは `update` 関数で明示的に実行する。
-
-パッケージの用途は [使用しているツール](tools.md#apt-で導入する-os-パッケージ) を参照する。
-
-非対話スクリプト向けの安定した CLI を使うため `apt` ではなく `apt-get` を呼ぶ。
-
 ### `run_once_after_10-setup.sh`
 
-[run_once_after_10-setup.sh](../../run_once_after_10-setup.sh) はログインシェル、必要ディレクトリ、mise、Git remote を設定する。
+[run_once_after_10-setup.sh](../../run_once_after_10-setup.sh) は必要ディレクトリ、mise、Git remote を設定する。
 
-- zsh の場所はディストリビューションにより異なるため `command -v` で得る。現在のログインシェルは `$SHELL` ではなく passwd database から取得し、symlink を解決して比較する。
-- `chsh` は `/etc/shells` への登録を必要に応じて試す。LDAP/SSSD 管理や sudo のない環境では失敗しうるため、警告だけを出して後続処理を続ける。
 - SSH 鍵は Bitwarden から取得し、ここでは生成しない。`ZDOTDIR` は chezmoi 管理の `~/.zshenv` が宣言し、`/etc/zsh/zshenv` は変更しない。
 - zsh 用の `.zshenv` を bash から読む間は、zsh 専用変数による未定義エラーを避けるため `set -u` を一時解除する。
 - SSH の ControlPath と非公開のホスト設定用に `~/.ssh/control` と `~/.ssh/config.d` を作成する。
-- mise の取得には HTTP エラーを失敗にする `curl -f` を使う。standalone 以外の mise では `self-update` が失敗するため、警告だけにして後続のツール同期と補完生成を続ける。
+- mise の取得には HTTP エラーを失敗にする `curl -f` を使う。standalone 以外の mise では `self-update` が失敗するため、警告だけにして後続の 12 と補完生成を続ける。
 - 初回は SSH 鍵なしでも clone できる HTTPS remote を使い、セットアップ後に push 用の SSH remote へ変更する。ソースの場所は、初回には chezmoi が PATH にない場合があるため `chezmoi source-path` ではなく `CHEZMOI_SOURCE_DIR` から得る。
+
+### `run_onchange_after_12-mise-bootstrap.sh.tmpl`
+
+[run_onchange_after_12-mise-bootstrap.sh.tmpl](../../run_onchange_after_12-mise-bootstrap.sh.tmpl) は、[mise設定](../../dot_config/mise/config.toml) の `[bootstrap.packages]`、`[bootstrap.user]`、`[tools]` を `mise bootstrap` で適用する。`config.toml` または `mise.lock` が変わると再実行される。テンプレート内のハッシュコメントは chezmoi の変更検知に必要であり、削除しない。mise を導入する 10 の後で、`unzip` と `fontconfig` を使う 15 より前に実行する。
+
+- パッケージ、ログインシェル、ツールは別々に適用する。`mise bootstrap` は最初に失敗した段階で止まるため、まとめて実行すると sudo や `chsh` の拒否でツールの導入まで止まる。パッケージとログインシェルの失敗は警告だけにして続行する。
+- パッケージは `mise bootstrap packages status --missing` で不足を確認し、不足があるときだけ `--update` 付きで導入する。lock の更新でもこのスクリプトは再実行されるため、何も導入しない回に `apt-get update` と sudo を要求しないためである。apt がない環境では導入せず、`[bootstrap.packages]` の同等品を手で入れるよう表示する。`autoremove` と `clean` は `update` 関数で明示的に実行する。
+- `mise bootstrap user` は `zsh` を `/usr/bin/zsh` に解決し、現在のログインシェルと symlink を解決せずに比較する。Ubuntu の `/bin/zsh` を誤って差分とみなし毎回 `chsh` を求めるため、passwd database のログインシェルと `command -v zsh` を symlink 解決後に比較し、異なるときだけ適用する。`/etc/shells` への登録はディストリの zsh パッケージに任せる。
+- 通常環境ではツールを `mise bootstrap --only tools` で導入し、`mise prune` で構成に収束させる。グローバル設定だけを対象にするため `-C "$HOME"` で実行する。
+- `DOTFILES_SKIP_MISE_INSTALL` が空でなければツールの導入だけを省く。`update` 関数は直後に `mise upgrade` を実行するため、これを使って二重の導入を避ける。パッケージとログインシェルは適用するので、pull で増えたパッケージもこの回で入る。終了コード 0 で抜けるので chezmoi は実行済みとして記録するが、`update` 内の re-add で lock が変われば次回の apply で再び対象になる。
+- bootstrap CI の目的は導入経路、シェル起動、補完生成の検証なので、時間を抑えるため必要なビルド済みツールだけを `mise install` で導入する。
 
 ### `run_once_after_15-nerd-font.sh`
 
@@ -72,12 +69,6 @@ apt がない環境、または root 権限を得られない環境（sudo が�
 
 所有者不一致などで Git がソースをリポジトリとして扱えない場合、hook の設定失敗だけで `apply` 全体を止めず警告して終了する。Git のバージョンによる相対パス解釈の差を避けるため絶対パスを保存する。
 
-### `run_onchange_after_30-mise-install.sh.tmpl`
-
-[run_onchange_after_30-mise-install.sh.tmpl](../../run_onchange_after_30-mise-install.sh.tmpl) は `config.toml` または `mise.lock` が変わると再実行される。テンプレート内のハッシュコメントは chezmoi の変更検知に必要であり、削除しない。
-
-通常環境では `mise install` と `mise prune` で構成に収束させる。`DOTFILES_SKIP_MISE_INSTALL` が空でなければ何もせず終了する。`update` 関数は直後に `mise upgrade` を実行するため、これを使って二重の導入を避ける。終了コード 0 で抜けるので chezmoi は実行済みとして記録するが、`update` 内の re-add で lock が変われば次回の apply で再び対象になる。bootstrap CI の目的は導入経路、シェル起動、補完生成の検証なので、時間を抑えるため必要なビルド済みツールだけを導入する。
-
 ### `run_onchange_after_40-zsh-completions.sh.tmpl`
 
 [run_onchange_after_40-zsh-completions.sh.tmpl](../../run_onchange_after_40-zsh-completions.sh.tmpl) は、補完生成コマンド本体の内容ハッシュが変わったときに再実行される。mise の `postinstall` hook は全ツールが導入済みだと発火しないため、`apply` からも補完状態を収束させる。ハッシュコメントは変更検知に必要である。
@@ -88,7 +79,7 @@ apt がない環境、または root 権限を得られない環境（sudo が�
 
 - ログアウトや鍵の紛失からも`apply`で復帰できるよう、`run_once_`ではなく毎回実行する。ログイン済みなら`atuin status`だけで終わるので、Bitwardenのアンロックは求めない。
 - 判定は`atuin status`の未ログインのメッセージに限る。ネットワーク障害などの失敗ではログインを試みない。
-- miseが導入した直後のatuinを使うため、30より後に実行する。
+- miseが導入した直後のatuinを使うため、12より後に実行する。
 - chezmoiのアンロックはtemplate評価用なので、スクリプト内で`bw login --raw`または`bw unlock --raw`を実行してsessionを得る。SSH鍵の取得と重なる初回は、マスターパスワードの入力がもう一度求められることがある。
 - CIでは認証できないため何もしない。
 

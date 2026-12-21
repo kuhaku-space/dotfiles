@@ -4,8 +4,8 @@
 
 | 層 | 出典 | 導入方法 |
 | --- | --- | --- |
-| 開発 CLI | [mise設定](../../dot_config/mise/config.toml) の `[tools]`、固定されたバージョンは [mise.lock](../../dot_config/mise/private_mise.lock) | [run_onchange_after_30-mise-install.sh.tmpl](../../run_onchange_after_30-mise-install.sh.tmpl) が `chezmoi apply` 時に `mise install` する |
-| OS パッケージ | [run_once_after_05-apt-packages.sh](../../run_once_after_05-apt-packages.sh) の `PACKAGES` | apt があれば不足分を導入し、なければ一覧を表示するだけ |
+| 開発 CLI | [mise設定](../../dot_config/mise/config.toml) の `[tools]`、固定されたバージョンは [mise.lock](../../dot_config/mise/private_mise.lock) | [run_onchange_after_12-mise-bootstrap.sh.tmpl](../../run_onchange_after_12-mise-bootstrap.sh.tmpl) が `chezmoi apply` 時に `mise bootstrap` で導入する |
+| OS パッケージ | [mise設定](../../dot_config/mise/config.toml) の `[bootstrap.packages]` | 同じスクリプトが apt で不足分を導入する。apt がなければ案内を表示するだけ |
 | zsh プラグイン | [plugins.toml](../../dot_config/sheldon/plugins.toml) | Sheldon が取得し、`sheldon lock --update` で更新する |
 
 ツールを増減したときは、出典とこの文書の表を同時に更新する。個々のツールを採用・除外した理由は [設定ファイルの設計](configuration.md#mise) にあり、ここでは繰り返さない。
@@ -63,7 +63,7 @@
 
 ## apt で導入する OS パッケージ
 
-一覧は [run_once_after_05-apt-packages.sh](../../run_once_after_05-apt-packages.sh) を出典とし、ここでは役割を示す。
+一覧は [mise設定](../../dot_config/mise/config.toml) の `[bootstrap.packages]` を出典とし、ここでは役割を示す。
 
 - **bootstrap と chezmoi**: `ca-certificates`、`curl`、`git`、`openssh-client`、`unzip`。chezmoi の導入、mise と bw の取得、リポジトリの操作に使う。
 - **shell**: `zsh`（login shell）、`keychain`（既存の desktop agent がない場合の SSH agent）。
@@ -71,7 +71,7 @@
 - **ビルド**: `build-essential`、`pkgconf`、`libssl-dev`、`cmake`。Rust などを source から build する場合に必要で、`.zshenv` の `OPENSSL_LIB_DIR` は `libssl.so` の実在を確認してから設定する。設定されない環境では `openssl-sys` が pkg-config で探すため `pkgconf` も入れる。
 - **その他**: `jq`、`fontconfig`（Nerd Font の導入と cache 更新）。
 
-apt がない環境では導入せず、同等のパッケージ名を表示して終了する。実機 Linux 固有の注意点は [bare-metal-linux.md](bare-metal-linux.md) を参照する。
+apt がない環境では導入せず、`[bootstrap.packages]` の同等品を手で入れるよう表示する。実機 Linux 固有の注意点は [bare-metal-linux.md](bare-metal-linux.md) を参照する。
 
 ## zsh プラグイン
 

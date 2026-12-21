@@ -31,3 +31,23 @@ starship = "latest"
 usage = "latest"
 zellij = "latest"
 zoxide = "latest"
+
+[bootstrap.packages]
+"apt:ca-certificates" = "latest"
+"apt:curl" = "latest"
+"apt:git" = "latest"
+"apt:openssh-client" = "latest"
+"apt:unzip" = "latest"
+"apt:zsh" = "latest"
+"apt:keychain" = "latest"
+"apt:jq" = "latest"
+"apt:build-essential" = "latest"
+"apt:pkgconf" = "latest"
+"apt:libssl-dev" = "latest"
+"apt:cmake" = "latest"
+"apt:xclip" = "latest"
+"apt:wl-clipboard" = "latest"
+"apt:fontconfig" = "latest"
+
+[bootstrap.user]
+login_shell = "zsh"

@@ -22,7 +22,7 @@ shellcheck -e SC1091 .githooks/*
 `*.sh.tmpl` を変更した場合は、レンダリング後の構文も確認する。
 
 ```sh
-chezmoi --source . execute-template <run_onchange_after_30-mise-install.sh.tmpl | bash -n
+chezmoi --source . execute-template <run_onchange_after_12-mise-bootstrap.sh.tmpl | bash -n
 chezmoi --source . execute-template <run_onchange_after_40-zsh-completions.sh.tmpl | bash -n
 ```
 

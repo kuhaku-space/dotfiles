@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# config.toml hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+# mise.lock hash: {{ include "dot_config/mise/private_mise.lock" | sha256sum }}
+set -eu
+
+warn() {
+  printf "\e[1;33m%s\e[m\n" "$1" >&2
+}
+
+MISE="$(command -v mise || echo "$HOME/.local/bin/mise")"
+if [ ! -x "$MISE" ]; then
+  printf "mise is not installed. Skipping...\n"
+  exit 0
+fi
+
+printf "\e[1;36mInstall OS packages via mise bootstrap\e[m\n"
+if ! command -v apt-get >/dev/null 2>&1; then
+  warn "apt is not available on this system. Install the equivalent of"
+  warn "[bootstrap.packages] in ~/.config/mise/config.toml with your package manager."
+elif "$MISE" -C "$HOME" bootstrap packages status --missing >/dev/null 2>&1; then
+  printf "All packages are already installed.\n"
+elif ! "$MISE" -C "$HOME" bootstrap packages apply --update --yes; then
+  warn "Package installation failed (sudo unavailable or denied?)."
+  "$MISE" -C "$HOME" bootstrap packages status >&2 || true
+fi
+
+printf "\e[1;36mSet login shell via mise bootstrap\e[m\n"
+ZSH_PATH="$(command -v zsh || true)"
+CURRENT_SHELL="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)"
+resolve() { readlink -f "$1" 2>/dev/null || echo "$1"; }
+if [ -z "$ZSH_PATH" ]; then
+  printf "zsh is not installed yet; skipping login shell.\n"
+elif [ "$(resolve "$CURRENT_SHELL")" = "$(resolve "$ZSH_PATH")" ]; then
+  printf "Login shell is already zsh.\n"
+elif ! "$MISE" -C "$HOME" bootstrap user apply --yes; then
+  warn "Failed to change the login shell. Set it manually: chsh -s $ZSH_PATH"
+fi
+
+if [ -n "${DOTFILES_SKIP_MISE_INSTALL:-}" ]; then
+  printf "Skipping tool installation (update runs mise upgrade instead)\n"
+  exit 0
+fi
+
+if [ -n "${CI:-}" ]; then
+  printf "\e[1;36mInstall tools via mise (CI: shell-startup subset only)\e[m\n"
+  "$MISE" install atuin sheldon starship zoxide fzf deno bat eza usage
+  exit 0
+fi
+
+printf "\e[1;36mInstall tools via mise bootstrap\e[m\n"
+"$MISE" -C "$HOME" bootstrap --only tools --yes
+"$MISE" prune

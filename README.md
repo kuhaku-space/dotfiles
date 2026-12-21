@@ -4,7 +4,7 @@
 
 chezmoi のソース命名規則（`dot_config/` → `~/.config/`、`dot_zshrc` → `.zshrc` など）でファイルを保存し、`chezmoi apply` で `$HOME` に展開する。
 
-apt 以外のディストリビューションでも利用できるが、パッケージ導入は自動化していない。必要なパッケージは [run_once_after_05-apt-packages.sh](run_once_after_05-apt-packages.sh) が表示する。実機 Linux 固有の注意点は [docs/current/bare-metal-linux.md](docs/current/bare-metal-linux.md) を参照する。
+apt 以外のディストリビューションでも利用できるが、パッケージ導入は自動化していない。必要なパッケージは [mise設定](dot_config/mise/config.toml) の `[bootstrap.packages]` にある。実機 Linux 固有の注意点は [docs/current/bare-metal-linux.md](docs/current/bare-metal-linux.md) を参照する。
 
 ## セットアップ
 

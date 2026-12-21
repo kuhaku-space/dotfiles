@@ -63,6 +63,8 @@ Rust、Node.js、Typst は意図的にグローバル設定へ含めない。
 - Node.js は dotfiles 自体の依存ではなく、Bitwarden と Claude Code もネイティブバイナリなので不要である。
 - Typst はプロジェクトごとにバージョンを決める。インストール済みならグローバル設定になくても補完生成が検出するため、補完だけを理由に追加しない。
 
+OS パッケージとログインシェルも `[bootstrap.packages]` と `[bootstrap.user]` に宣言し、chezmoi の apply スクリプトから `mise bootstrap` で適用する。dotfiles の配置と Bitwarden 連携は chezmoi に残す。適用方法は [scripts.md](scripts.md#run_onchange_after_12-mise-bootstrapshtmpl) を参照する。
+
 `private_mise.lock` の `@generated` 行は生成物を示すため残し、内容は手編集しない。
 
 ## zsh
@@ -82,7 +84,7 @@ Rust、Node.js、Typst は意図的にグローバル設定へ含めない。
 
 `update` は次の順で実行する。
 
-1. 最初に `chezmoi update` で pull と apply を済ませる。先に mise.lock のローカルcommitを作ると、他マシンのlock更新に対するrebase conflictを起こしやすい。失敗した場合は以降の手順を実行せずに中断する。rebase途中のまま `mise.lock` を re-add すると、競合をさらに複雑にするためである。mise がある場合は `DOTFILES_SKIP_MISE_INSTALL=1` を渡し、apply 時の [mise install](scripts.md#run_onchange_after_30-mise-installshtmpl) を省く。他マシンの lock を pull すると、そのバージョンを install した直後に手順 3 の upgrade で再度更新することになるためである。`mise upgrade` は未導入のツールも導入するので、pull で増えたツールも手順 3 で揃う。
+1. 最初に `chezmoi update` で pull と apply を済ませる。先に mise.lock のローカルcommitを作ると、他マシンのlock更新に対するrebase conflictを起こしやすい。失敗した場合は以降の手順を実行せずに中断する。rebase途中のまま `mise.lock` を re-add すると、競合をさらに複雑にするためである。mise がある場合は `DOTFILES_SKIP_MISE_INSTALL=1` を渡し、apply 時の [ツール導入](scripts.md#run_onchange_after_12-mise-bootstrapshtmpl) を省く。他マシンの lock を pull すると、そのバージョンを install した直後に手順 3 の upgrade で再度更新することになるためである。`mise upgrade` は未導入のツールも導入するので、pull で増えたツールも手順 3 で揃う。
 2. aptを更新する。
 3. `mise self-update` の後、`mise upgrade -C "$HOME"` でグローバル設定だけを更新して `mise prune` し、生成されたlockfileをre-addする。手順 1 で install を省いているため、self-update が失敗しても upgrade は実行する。実行ディレクトリのプロジェクト設定を誤って更新しないため `-C` が必要である。
 4. `sheldon lock --update` で固定されたpluginを更新する。
