@@ -54,6 +54,6 @@ done
 
 if [ "$failed" -ne 0 ]; then
   printf '\nInstalled tools do not match mise.lock.\n' >&2
-  printf 'Run "mise install" to converge, or "mise upgrade" to move the lock forward.\n' >&2
+  printf 'Run "mise install" to converge.\n' >&2
   exit 1
 fi

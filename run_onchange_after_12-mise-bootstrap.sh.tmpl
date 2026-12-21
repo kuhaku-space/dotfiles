@@ -37,7 +37,7 @@ elif ! "$MISE" -C "$HOME" bootstrap user apply --yes; then
 fi
 
 if [ -n "${DOTFILES_SKIP_MISE_INSTALL:-}" ]; then
-  printf "Skipping tool installation (update runs mise upgrade instead)\n"
+  printf "Skipping tool installation (update runs mise install after mise self-update)\n"
   exit 0
 fi
 

@@ -54,7 +54,7 @@ chezmoi が実行するスクリプトと、リポジトリ内の補助コマン
 - パッケージは `mise bootstrap packages status --missing` で不足を確認し、不足があるときだけ `--update` 付きで導入する。lock の更新でもこのスクリプトは再実行されるため、何も導入しない回に `apt-get update` と sudo を要求しないためである。apt がない環境では導入せず、`[bootstrap.packages]` の同等品を手で入れるよう表示する。`autoremove` と `clean` は `update` 関数で明示的に実行する。
 - `mise bootstrap user` は `zsh` を `/usr/bin/zsh` に解決し、現在のログインシェルと symlink を解決せずに比較する。Ubuntu の `/bin/zsh` を誤って差分とみなし毎回 `chsh` を求めるため、passwd database のログインシェルと `command -v zsh` を symlink 解決後に比較し、異なるときだけ適用する。`/etc/shells` への登録はディストリの zsh パッケージに任せる。
 - 通常環境ではツールを `mise bootstrap --only tools` で導入し、`mise prune` で構成に収束させる。グローバル設定だけを対象にするため `-C "$HOME"` で実行する。
-- `DOTFILES_SKIP_MISE_INSTALL` が空でなければツールの導入だけを省く。`update` 関数は直後に `mise upgrade` を実行するため、これを使って二重の導入を避ける。パッケージとログインシェルは適用するので、pull で増えたパッケージもこの回で入る。終了コード 0 で抜けるので chezmoi は実行済みとして記録するが、`update` 内の re-add で lock が変われば次回の apply で再び対象になる。
+- `DOTFILES_SKIP_MISE_INSTALL` が空でなければツールの導入だけを省く。`update` 関数は `mise self-update` の後に `mise install` を実行するため、これを使って更新前の mise での導入と二重の導入を避ける。パッケージとログインシェルは適用するので、pull で増えたパッケージもこの回で入る。終了コード 0 で抜けるので chezmoi は実行済みとして記録するが、`update` 内の `mise install` が同じ lock のツールを導入する。
 - bootstrap CI の目的は導入経路、シェル起動、補完生成の検証なので、時間を抑えるため必要なビルド済みツールだけを `mise install` で導入する。
 
 ### `run_once_after_15-nerd-font.sh`

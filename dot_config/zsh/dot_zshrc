@@ -20,12 +20,7 @@ function update() {
   if command -v mise >/dev/null 2>&1; then
     echo -e "\e[1;36m[update] mise\e[m"
     mise self-update -y
-    mise upgrade -C "$HOME" && mise prune
-
-    local mise_lock="${XDG_CONFIG_HOME:-$HOME/.config}/mise/mise.lock"
-    if [ -f "$mise_lock" ] && command -v chezmoi >/dev/null 2>&1; then
-      chezmoi re-add "$mise_lock"
-    fi
+    mise install -C "$HOME" && mise prune
   fi
 
   if command -v sheldon >/dev/null 2>&1; then

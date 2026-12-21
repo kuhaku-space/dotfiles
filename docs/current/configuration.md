@@ -86,9 +86,9 @@ OS パッケージとログインシェルも `[bootstrap.packages]` と `[boots
 
 `update` は次の順で実行する。
 
-1. 最初に `chezmoi update` で pull と apply を済ませる。先に mise.lock のローカルcommitを作ると、他マシンのlock更新に対するrebase conflictを起こしやすい。失敗した場合は以降の手順を実行せずに中断する。rebase途中のまま `mise.lock` を re-add すると、競合をさらに複雑にするためである。mise がある場合は `DOTFILES_SKIP_MISE_INSTALL=1` を渡し、apply 時の [ツール導入](scripts.md#run_onchange_after_12-mise-bootstrapshtmpl) を省く。他マシンの lock を pull すると、そのバージョンを install した直後に手順 3 の upgrade で再度更新することになるためである。`mise upgrade` は未導入のツールも導入するので、pull で増えたツールも手順 3 で揃う。
+1. 最初に `chezmoi update` で pull と apply を済ませ、リポジトリで固定されたバージョンを取り込む。失敗した場合は以降の手順を実行せずに中断する。mise がある場合は `DOTFILES_SKIP_MISE_INSTALL=1` を渡し、apply 時の [ツール導入](scripts.md#run_onchange_after_12-mise-bootstrapshtmpl) を省く。新しいバージョンのツールを、手順 3 で mise 自体を更新してから導入するためである。
 2. aptを更新する。
-3. `mise self-update` の後、`mise upgrade -C "$HOME"` でグローバル設定だけを更新して `mise prune` し、生成されたlockfileをre-addする。手順 1 で install を省いているため、self-update が失敗しても upgrade は実行する。実行ディレクトリのプロジェクト設定を誤って更新しないため `-C` が必要である。
+3. `mise self-update` の後、`mise install -C "$HOME"` で lockfile のバージョンを導入して `mise prune` する。`mise upgrade` は使わない。バージョンは固定されているので何も上がらず、上げる場合は設定と lockfile の変更として commit する必要があるためである。手順 1 で install を省いているため、self-update が失敗しても install は実行する。実行ディレクトリのプロジェクト設定のツールまで導入しないため `-C` が必要である。
 4. `sheldon lock --update` で固定されたpluginを更新する。
 5. StarshipとAtuinのinit cacheだけを削除する。zcompdumpは補完関数の対応表であり、ツールのversion更新だけでは古くならない。補完ファイルの増減時は補完生成側が削除する。
 
