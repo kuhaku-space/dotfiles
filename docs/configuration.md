@@ -183,8 +183,8 @@ SSH鍵の導入・更新手順は [ssh-keys-bitwarden.md](ssh-keys-bitwarden.md)
 
 - 管理者も bypass しない。bypass を許すと自分の push が素通りし、保護の意味がなくなる。
 - 承認は 0 件とする。1 人で管理しており、自分の PR は承認できないためである。
-- `strict_required_status_checks_policy` は無効にし、PR の branch が最新の `main` を含むことは求めない。複数の PR が並ぶたびに作り直しが必要になるためである。履歴は直線を保つ。
-- merge は squash と rebase に限る。リポジトリ設定でも merge commit を無効にし、auto-merge と merge 後の branch 削除を有効にする。
+- `strict_required_status_checks_policy` は無効にし、PR の branch が最新の `main` を含むことは求めない。複数の PR が並ぶたびに作り直しが必要になるためである。
+- merge は merge commit と squash に限る。使い分けは [dotfiles-pr](scripts.md#dotfiles-pr) を参照する。rebase merge は GitHub が commit を作り直して SSH 署名が外れるため無効にする。そのため直線的な履歴は求めない。merge commit の title は PR title にし、Conventional Commits の形式を保つ。リポジトリ設定でも同じ merge 方法に絞り、auto-merge と merge 後の branch 削除を有効にする。
 
 ruleset とリポジトリ設定は GitHub 上にあり、push では反映されない。`.github/rulesets/main.json` を変更したら次で適用する。
 
@@ -192,7 +192,8 @@ ruleset とリポジトリ設定は GitHub 上にあり、push では反映さ�
 id="$(gh api repos/{owner}/{repo}/rulesets --jq '.[] | select(.name == "main") | .id')"
 gh api -X PUT "repos/{owner}/{repo}/rulesets/$id" --input .github/rulesets/main.json
 gh api -X PATCH repos/{owner}/{repo} -F allow_auto_merge=true -F delete_branch_on_merge=true \
-  -F allow_merge_commit=false -F allow_squash_merge=true -F allow_rebase_merge=true
+  -F allow_merge_commit=true -F allow_squash_merge=true -F allow_rebase_merge=false \
+  -f merge_commit_title=PR_TITLE -f merge_commit_message=PR_BODY
 ```
 
 ## GitHub Actions

@@ -46,12 +46,15 @@ if [ "$count" -eq 0 ]; then
 fi
 
 # chezmoi's autoCommit lands on main: propose it from one branch per machine
-# and clone. A topic branch is proposed under its own name.
+# and clone, and merge it with a merge commit so main gets the local commits
+# as they are. A topic branch is proposed under its own name and squashed.
 if [ "$current" = main ]; then
+  method=--merge
   label="$(uname -n | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-\n' '-')"
   clone="$(pwd -P | sha1sum | cut -c1-7)"
   branch="dotfiles/$label-$clone"
 else
+  method=--squash
   label="$current"
   branch="$current"
 fi
@@ -68,6 +71,6 @@ if [ -z "$pr" ]; then
   pr="$(run gh pr create --base main --head "$branch" --title "$title" \
     --body "$(git log --reverse --format='- %s' origin/main..HEAD)")"
 fi
-run gh pr merge "$pr" --auto --rebase >/dev/null
+run gh pr merge "$pr" --auto "$method" >/dev/null
 
 printf 'dotfiles-pr: %s will merge once CI passes\n' "$pr"
