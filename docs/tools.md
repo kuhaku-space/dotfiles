@@ -66,8 +66,7 @@
 一覧は [mise設定](../dot_config/mise/config.toml) の `[bootstrap.packages]` を出典とし、ここでは役割を示す。
 
 - **bootstrap と chezmoi**: `ca-certificates`、`curl`、`git`、`openssh-client`、`unzip`。chezmoi の導入、mise と bw の取得、リポジトリの操作に使う。
-- **shell**: `zsh`（login shell）、`keychain`（既存の desktop agent がない場合の SSH agent）。
-- **clipboard**: Wayland の `wl-clipboard` と X11 の `xclip`。`.zshrc` の `clip` がどちらかを選ぶ。
+- **shell**: `zsh`（login shell）。
 - **ビルド**: `build-essential`、`pkgconf`、`libssl-dev`、`cmake`。Rust などを source から build する場合に必要で、`.zshenv` の `OPENSSL_LIB_DIR` は `libssl.so` の実在を確認してから設定する。設定されない環境では `openssl-sys` が pkg-config で探すため `pkgconf` も入れる。
 - **その他**: `jq`、`fontconfig`（Nerd Font の導入と cache 更新）。
 
@@ -77,7 +76,6 @@ apt がない環境では導入せず、`[bootstrap.packages]` の同等品を�
 
 | プラグイン | 用途 |
 | --- | --- |
-| base16-shell | terminal の色 |
 | zsh-defer | 遅延ロードの基盤。最初に同期ロードする |
 | zsh-completions | 追加の補完関数。fpath を広げるため compinit より前に読む |
 | zsh-autosuggestions | 履歴からの入力補助 |

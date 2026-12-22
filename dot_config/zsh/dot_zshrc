@@ -14,7 +14,7 @@ function update() {
     sudo apt update -qq &&
       sudo apt upgrade -qq -y &&
       sudo apt autoremove -qq -y &&
-      sudo apt clean -qq -y
+      sudo apt clean -qq
   fi
 
   if command -v mise >/dev/null 2>&1; then
@@ -34,53 +34,24 @@ function update() {
     "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/starship-init.zsh"
 }
 
-function clip() {
-  if [[ -n "$WAYLAND_DISPLAY" ]] && (( $+commands[wl-copy] )); then
-    wl-copy
-  elif [[ -n "$DISPLAY" ]] && (( $+commands[xclip] )); then
-    xclip -selection clipboard
-  else
-    printf '\033]52;c;%s\a' "$(base64 | tr -d '\n')"
-  fi
-}
-
 autoload -Uz add-zsh-hook
 function _flush_tty_input() {
-  local ret=$?
   local junk
-  read -t 0 -k 1 junk || return $ret
+  read -t 0 -k 1 junk || return
   while read -t 0.1 -k 1 junk; do :; done
-  return $ret
 }
 add-zsh-hook precmd _flush_tty_input
 
 eval "$(mise activate zsh)"
 
-path=(${(M)path:#${XDG_DATA_HOME}/mise/installs/*} ${path:#${XDG_DATA_HOME}/mise/installs/*})
-export __MISE_ZSH_ACTIVATE_PATH="$PATH"
-
 eval "$(sheldon source)"
-
-function _init_ssh_agent() {
-  local key="$HOME/.ssh/id_ed25519"
-  [[ -r $key ]] || return 0
-  ssh-add -l &>/dev/null
-  case $? in
-    0) ;;
-    1) ssh-add -q "$key" </dev/null &>/dev/null || true ;;
-    *) (( $+commands[keychain] )) &&
-      eval "$(keychain --eval --nogui --quiet --agents ssh "$key")" ;;
-  esac
-  unset -f _init_ssh_agent
-}
-zsh-defer _init_ssh_agent
 
 setopt auto_cd
 setopt hist_ignore_all_dups
 setopt hist_ignore_space
 setopt hist_reduce_blanks
 setopt extended_history
-setopt inc_append_history
+setopt inc_append_history_time
 setopt nonomatch
 
 zsh-defer -c "bindkey '^ ' autosuggest-accept"

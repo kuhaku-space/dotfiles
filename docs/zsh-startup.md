@@ -6,7 +6,6 @@
 
 | 処理 | 扱い | 理由 |
 | --- | --- | --- |
-| keychain / ssh-agent | defer | プロンプト表示に不要 |
 | `compinit` | defer | 約 30ms。**fpath を広げるプラグインより後**に走らせる必要がある |
 | `zoxide init` | defer | `z` を打つまでに間に合えばよい |
 | `starship init` | キャッシュ | プロンプトなので defer できない。出力を `$XDG_CACHE_HOME/zsh/starship-init.zsh` に保存 |
