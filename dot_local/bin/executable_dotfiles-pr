@@ -60,6 +60,11 @@ else
 fi
 
 run git push --quiet --force origin "HEAD:refs/heads/$branch" >/dev/null
+# Track the pushed branch instead of origin/main: GitHub deletes it after the
+# merge, which marks it gone so `git delete-branch` removes the local branch.
+if [ "$current" != main ]; then
+  run git branch --quiet --set-upstream-to="origin/$branch"
+fi
 
 pr="$(run gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')"
 if [ -z "$pr" ]; then

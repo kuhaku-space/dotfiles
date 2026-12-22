@@ -93,6 +93,7 @@ chezmoi が実行するスクリプトと、リポジトリ内の補助コマン
 - 最初に `origin/main` へ rebase する。他のマシンや Renovate の変更を取り込み、merge 済みの commit を落とすためである。衝突した場合は rebase を中止して手での解決を求める。
 - `main` 上では、branch 名を `dotfiles/<host>-<clone>` とし、マシンとクローンの組ごとに 1 つに固定する。chezmoi の autoCommit は `main` に入るためである。同じマシンに ghq と chezmoi の 2 つのクローンがあっても互いの branch を上書きしない。
 - `main` 以外の branch 上では、その branch を同じ名前で push する。手で変更するときは変更ごとに branch を切るので、無関係な commit が 1 つの PR に混ざらない。
+- `main` 以外の branch は push 先の `origin/<branch>` を upstream にし、merge 後に `git delete-branch` で消せるようにする。
 - PR が開いていれば force push で更新し、新しい PR は作らない。
 - `main` 上の PR は merge commit で merge する。手元の commit がそのまま `main` に入るので、自分の SSH 署名が残る。CI 待ちの間に積まれた複数の commit も 1 つずつ残り、`git pull --rebase` で衝突しない。rebase merge では GitHub が commit を作り直して署名が外れ、squash では同じ行を変えた手元の commit が再適用されて衝突する。
 - 手で切った branch の PR は squash で merge する。1 つの変更なので 1 commit にまとめ、GitHub の鍵で署名させる。branch は merge 後に捨てるので、手元の commit と一致しなくてよい。
