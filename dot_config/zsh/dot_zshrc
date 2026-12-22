@@ -14,7 +14,7 @@ function update() {
     sudo apt update -qq &&
       sudo apt upgrade -qq -y &&
       sudo apt autoremove -qq -y &&
-      sudo apt clean -qq -y
+      sudo apt clean -qq
   fi
 
   if command -v mise >/dev/null 2>&1; then
