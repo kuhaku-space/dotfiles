@@ -47,8 +47,6 @@ zoxide = "0.11.0"
 "apt:pkgconf" = "latest"
 "apt:libssl-dev" = "latest"
 "apt:cmake" = "latest"
-"apt:xclip" = "latest"
-"apt:wl-clipboard" = "latest"
 "apt:fontconfig" = "latest"
 
 [bootstrap.user]

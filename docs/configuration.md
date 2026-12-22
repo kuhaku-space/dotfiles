@@ -94,8 +94,6 @@ OS パッケージとログインシェルも `[bootstrap.packages]` と `[boots
 4. `sheldon lock --update` で固定されたpluginを更新する。
 5. StarshipとAtuinのinit cacheだけを削除する。zcompdumpは補完関数の対応表であり、ツールのversion更新だけでは古くならない。補完ファイルの増減時は補完生成側が削除する。
 
-`clip` はWaylandでは`wl-copy`、X11では`xclip`、表示サーバーがなければOSC 52を選ぶ。SSH越しでもOSC 52対応端末なら手元のclipboardへ送れる。
-
 `precmd` hookは、ペーストした入力をプログラムが読み切らずに終了した場合に、ttyへ残った文字が次のコマンドとして実行されるのを防ぐ。ペーストの残りは遅れて届くため、入力が0.1秒途切れるまで読み捨てる。既に先行入力された文字も一緒に破棄されるが、入力がなければ即座に戻るため通常のpromptは遅延させない。
 
 履歴は重複削除、先頭spaceの除外、空白圧縮、実行時刻・所要時間、逐次追記を有効にする。標準履歴はAtuinのロールバック元として維持し、`Ctrl-R`の検索だけをAtuinへ移譲する。上矢印は標準動作を維持し、Atuin AIのbindingも無効にする。pluginが提供するwidgetは遅延ロードされるため、対応する`bindkey`も同じく遅延する。

@@ -34,16 +34,6 @@ function update() {
     "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/starship-init.zsh"
 }
 
-function clip() {
-  if [[ -n "$WAYLAND_DISPLAY" ]] && (( $+commands[wl-copy] )); then
-    wl-copy
-  elif [[ -n "$DISPLAY" ]] && (( $+commands[xclip] )); then
-    xclip -selection clipboard
-  else
-    printf '\033]52;c;%s\a' "$(base64 | tr -d '\n')"
-  fi
-}
-
 autoload -Uz add-zsh-hook
 function _flush_tty_input() {
   local junk

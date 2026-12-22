@@ -67,7 +67,6 @@
 
 - **bootstrap と chezmoi**: `ca-certificates`、`curl`、`git`、`openssh-client`、`unzip`。chezmoi の導入、mise と bw の取得、リポジトリの操作に使う。
 - **shell**: `zsh`（login shell）。
-- **clipboard**: Wayland の `wl-clipboard` と X11 の `xclip`。`.zshrc` の `clip` がどちらかを選ぶ。
 - **ビルド**: `build-essential`、`pkgconf`、`libssl-dev`、`cmake`。Rust などを source から build する場合に必要で、`.zshenv` の `OPENSSL_LIB_DIR` は `libssl.so` の実在を確認してから設定する。設定されない環境では `openssl-sys` が pkg-config で探すため `pkgconf` も入れる。
 - **その他**: `jq`、`fontconfig`（Nerd Font の導入と cache 更新）。
 

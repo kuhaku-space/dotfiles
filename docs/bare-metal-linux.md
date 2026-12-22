@@ -6,7 +6,7 @@ WSL と実機の差はおおむね次の4つに集約される。
 
 - **ディストリとアーキテクチャ**: WSL のイメージは常に Ubuntu の x86_64。実機は Fedora/Arch かもしれないし arm64 かもしれない
 - **管理された端末**: アカウントが LDAP/SSSD 管理だったり、sudo が無かったり、`$HOME` が NFS だったりする
-- **デスクトップ環境**: Wayland、フォント。WSL ではこれらを Windows 側が持っていた
+- **デスクトップ環境**: フォント。WSL では Windows 側の端末が持っていた
 - **最小構成のインストール**: WSL のイメージには最初から入っているものが無い（`unzip`、`git`、UTF-8 ロケール）
 
 ## 対処済みの症状
@@ -36,7 +36,6 @@ WSL と実機の差はおおむね次の4つに集約される。
 | 症状 | 原因 | 対処 |
 | --- | --- | --- |
 | 記号が全部豆腐（□）になる | Nerd Font を Linux 側に入れていなかった（WSL では Windows Terminal 側にあった） | [run_once_after_15-nerd-font.sh](../run_once_after_15-nerd-font.sh) が導入する。端末側でフォントを選ぶ操作だけ手動 |
-| クリップボードにコピーできない | `xclip` 決め打ち。Wayland 専用セッションや ssh 越し・TTY では動かない | `clip` 関数が wl-copy / xclip / OSC 52 を実行時に選ぶ |
 | 全 ssh が `unix_listener: cannot bind to path` | `$HOME` が NFS だと ControlPath の Unix socket を作れない | `/run/user/$UID` を優先し、無い環境だけ `~/.ssh/control` に落とす |
 
 ## 残っている手作業
