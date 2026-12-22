@@ -77,7 +77,6 @@ apt がない環境では導入せず、`[bootstrap.packages]` の同等品を�
 
 | プラグイン | 用途 |
 | --- | --- |
-| base16-shell | terminal の色 |
 | zsh-defer | 遅延ロードの基盤。最初に同期ロードする |
 | zsh-completions | 追加の補完関数。fpath を広げるため compinit より前に読む |
 | zsh-autosuggestions | 履歴からの入力補助 |
