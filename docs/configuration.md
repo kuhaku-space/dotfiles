@@ -100,8 +100,6 @@ OS パッケージとログインシェルも `[bootstrap.packages]` と `[boots
 
 miseをactivateした親プロセスからVS CodeなどがPATH先頭にhelperを挿入する場合があるため、activate後にmise管理ツールを先頭へ戻し、miseのsnapshotも更新する。
 
-SSH agent初期化はprompt後へ遅延する。`ssh-add -l` の終了コード0は鍵あり、1は既存agentに鍵なし、その他はagent接続不可として扱う。既存のdesktop agentがあればそこへ追加し、なければkeychainを使う。遅延処理中のpassphrase promptはZLEと競合するためstdinを閉じ、後のSSH接続時に`AddKeysToAgent`へ任せる。keychainがない環境では静かに終了する。
-
 履歴は重複削除、先頭spaceの除外、空白圧縮、実行時刻・所要時間、逐次追記を有効にする。標準履歴はAtuinのロールバック元として維持し、`Ctrl-R`の検索だけをAtuinへ移譲する。上矢印は標準動作を維持し、Atuin AIのbindingも無効にする。pluginが提供するwidgetは遅延ロードされるため、対応する`bindkey`も同じく遅延する。
 
 起動時間に関する全体設計は [zsh-startup.md](zsh-startup.md) を参照する。
@@ -140,7 +138,7 @@ SSH鍵と違いchezmoiのtemplateでは展開しない。鍵だけを置いて�
 
 [SSH client設定](../private_dot_ssh/private_config) は公開できないhost定義を`~/.ssh/config.d/*.conf`から先に読む。OpenSSHは最初に見つけた値を採用するため、`Include`は先頭に置く。
 
-GitHubでは管理対象の鍵だけを使い、不要な鍵を順に試すことによる`Too many authentication failures`を防ぐ。全hostでagentへの鍵登録、connection共有、keepaliveを有効にする。ControlPathはNFS上でsocketを作れないため、利用可能なら`/run/user/$UID`を優先し、それ以外は`~/.ssh/control`へ置く。known_hostsはローカルの書き込み先とリポジトリ配布分の両方を読む。
+GitHubでは管理対象の鍵だけを使い、不要な鍵を順に試すことによる`Too many authentication failures`を防ぐ。全hostでconnection共有とkeepaliveを有効にする。鍵はpassphraseなしで展開するため、SSH agentは使わない。passphrase付きの鍵を使う場合は、agentの起動と`AddKeysToAgent`が必要になる。ControlPathはNFS上でsocketを作れないため、利用可能なら`/run/user/$UID`を優先し、それ以外は`~/.ssh/control`へ置く。known_hostsはローカルの書き込み先とリポジトリ配布分の両方を読む。
 
 [秘密鍵template](../private_dot_ssh/private_id_ed25519.tmpl) は認証とGit署名を兼ねるSSH Key itemを一意なBitwarden item IDで取得する。[allowed signers template](../dot_config/git/allowed_signers.tmpl) は同じ公開鍵を埋め込む。
 

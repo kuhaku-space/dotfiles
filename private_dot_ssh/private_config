@@ -9,7 +9,6 @@ Match exec "test -d /run/user/%i"
 	ControlPath /run/user/%i/ssh-%C
 
 Host *
-	AddKeysToAgent yes
 	ControlMaster auto
 	ControlPath ~/.ssh/control/%C
 	ControlPersist 10m

@@ -61,20 +61,6 @@ export __MISE_ZSH_ACTIVATE_PATH="$PATH"
 
 eval "$(sheldon source)"
 
-function _init_ssh_agent() {
-  local key="$HOME/.ssh/id_ed25519"
-  [[ -r $key ]] || return 0
-  ssh-add -l &>/dev/null
-  case $? in
-    0) ;;
-    1) ssh-add -q "$key" </dev/null &>/dev/null || true ;;
-    *) (( $+commands[keychain] )) &&
-      eval "$(keychain --eval --nogui --quiet --agents ssh "$key")" ;;
-  esac
-  unset -f _init_ssh_agent
-}
-zsh-defer _init_ssh_agent
-
 setopt auto_cd
 setopt hist_ignore_all_dups
 setopt hist_ignore_space
