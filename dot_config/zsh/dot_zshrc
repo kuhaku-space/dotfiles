@@ -46,11 +46,9 @@ function clip() {
 
 autoload -Uz add-zsh-hook
 function _flush_tty_input() {
-  local ret=$?
   local junk
-  read -t 0 -k 1 junk || return $ret
+  read -t 0 -k 1 junk || return
   while read -t 0.1 -k 1 junk; do :; done
-  return $ret
 }
 add-zsh-hook precmd _flush_tty_input
 
