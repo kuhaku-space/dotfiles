@@ -35,7 +35,9 @@ scan() {
   for entry in "${PATTERNS[@]}"; do
     name="${entry%%|*}"
     regex="${entry#*|}"
-    if printf '%s' "$content" | grep -Eq -- "$regex"; then
+    # Not a pipe: grep -q exits on the first match, and pipefail would turn the
+    # writer's SIGPIPE into a miss on large files.
+    if grep -Eq -- "$regex" <<<"$content"; then
       printf '%s: %s\n' "$label" "$name" >&2
       found=1
     fi
