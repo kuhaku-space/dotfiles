@@ -37,7 +37,8 @@
 [init]
 	defaultBranch = main
 [alias]
-	delete-merged-branch = "!f() { git checkout \"${1:-main}\" && git pull && git branch --merged | grep -vE \"^\\*|^\\s*(develop|main|master)$\" | xargs -r git branch -d; }; f"
+	# Detect merged branches by their deleted upstream, not `git branch --merged`:
+	# squash merges leave the branch tip outside main, so `--merged` misses them.
 	delete-gone-branch = "!f() { git checkout \"${1:-main}\" && git pull && git fetch --prune && git branch -vv | grep \"\\[[^]]*: gone\\]\" | grep -vE \"^\\*|^\\s*(develop|main|master)$\" | awk \"{print \\$1}\" | xargs -r git branch -D; }; f"
 [ghq]
 	vcs = gh
