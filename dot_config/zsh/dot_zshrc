@@ -54,9 +54,6 @@ add-zsh-hook precmd _flush_tty_input
 
 eval "$(mise activate zsh)"
 
-path=(${(M)path:#${XDG_DATA_HOME}/mise/installs/*} ${path:#${XDG_DATA_HOME}/mise/installs/*})
-export __MISE_ZSH_ACTIVATE_PATH="$PATH"
-
 eval "$(sheldon source)"
 
 setopt auto_cd
