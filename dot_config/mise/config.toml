@@ -18,7 +18,7 @@ bat = "0.27.0"
 bitwarden = { version = "2026.11.2", version_prefix = "cli-v" }
 carapace = "1.8.6"
 chezmoi = "2.75.0"
-claude = "2.1.357"
+claude = "2.1.358"
 deno = "2.9.10"
 eza = "0.23.5"
 fzf = "0.76.0"
